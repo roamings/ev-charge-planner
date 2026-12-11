@@ -732,6 +732,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;borde
 .dot.fast{background:#2f8f6a}
 .leaflet-control-attribution{font-size:10px!important;line-height:1.3}
 #mapnote{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:900;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;min-height:34px;box-shadow:0 2px 8px #0003;max-width:90%}
+.dayrow{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}.dayrow .dh{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
+.daytabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.daytabs button{min-height:36px;padding:6px 12px;font-size:13px}.daytabs button.on{background:var(--sign);color:#fff;border-color:var(--sign)}
+.night{background:var(--bg);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}
 .livebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
@@ -761,6 +764,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;borde
       <div><label for="style" data-t="style">Driving</label><select id="style"></select></div>
     </div>
     <label><input type="checkbox" id="roofbox" style="width:auto;min-height:0"> <span data-t="roofbox">Roof box mounted</span></label>
+    <label><input type="checkbox" id="multi" style="width:auto;min-height:0"> <span data-t="multi">Multi-day trip (overnight stops)</span></label>
+    <div id="days" hidden></div>
+    <button type="button" class="sm" id="addDay" hidden data-t="addDay">+ Add overnight stop</button>
     <label data-t="goal">Optimise for</label>
     <div class="seg" id="goal"><button type="button" data-v="fast" data-t="g_fast">Fastest</button><button type="button" data-v="bal" class="on" data-t="g_bal">Balanced</button><button type="button" data-v="cheap" data-t="g_cheap">Cheapest</button></div>
     <div style="margin-top:12px"><button class="pri" type="submit" id="btnPlan" data-t="plan">Plan route</button></div>
@@ -797,6 +803,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;borde
     <div><label data-t="s_corr">Max detour from route (km)</label><input id="s_corr" type="number" step="0.5"></div>
     <div><label data-t="s_wait">Re-route if wait > (min)</label><input id="s_wait" type="number"></div>
   </div>
+  <div class="row">
+    <div><label data-t="s_maxday">Max driving per day (h)</label><input id="s_maxday" type="number" step="0.5"></div>
+    <div><label data-t="s_night">Overnight charge to (%)</label><input id="s_nightsoc" type="number"></div>
+  </div>
   <h3 data-t="countries">Countries</h3>
   <div id="s_countries" class="tags"></div>
   <div class="row"><div><label data-t="addc">Add country (ISO code, e.g. hu, sk, es)</label><input id="s_addc" maxlength="2"></div><button type="button" class="narrow" id="s_addcb">+</button></div>
@@ -832,7 +842,7 @@ nav:"Navigate",gmaps:"Google Maps",alts:"Alternatives nearby",use:"Use",tripAll:
 start:"Start live trip",stop_live:"Stop live trip",updsoc:"Update battery %",liveOn:"Live trip: re-checking every 2 minutes",better:"Better option ahead: ",saves:"saves",switchTo:"Switch",
 saved:"Recent trips",nosaved:"Your planned trips appear here.",load:"Load",del:"Delete",teslaNote:"Supercharger: start in the Tesla app (“Charge your other EV”).",destination:"Destination",
 estNote:"Crowding is predicted from time of day, weekday, season and number of stalls; with a Google key, live counts are blended in when you're close. Prices are your estimates.",gpsErr:"Location not available.",myLoc:"My location",preferred:"preferred",
-copied:"Copied",gpsDenied:"Location permission is blocked: allow location for this site in the browser (lock icon next to the address).",gpsFrame:"Open the app in Chrome/Safari at roamings.github.io/ev-charge-planner (previews block location), or type the start address.",gmapBlocked:"Google Maps script was blocked here (preview or ad blocker). Open the app in Chrome. Showing OpenStreetMap.",srvbusy:"The charger database server is busy. Please try again in a minute.",partial:"Some route sections could not load chargers (server busy). Plan may miss stations; try again for a full list.",gmapNeed:"Showing OpenStreetMap. Tap to add a Google API key for Google Maps.",gmapErr:"Google Maps could not load (check the key). Showing OpenStreetMap.",exportT:"Copy plan as text"},
+copied:"Copied",multi:"Multi-day trip (overnight stops)",addDay:"+ Add overnight stop",night:"Night",stay:"Overnight stay (city or hotel address)",nextDep:"Next morning departure",hotelCh:"Charging at the hotel",hc_auto:"Auto-check nearby",hc_yes:"Yes, hotel has a charger",hc_no:"No charger",day:"Day",tour:"Multi-day plan",dep_:"dep.",arr_:"arr.",chNear:"Chargers near your stay",noChNear:"No charger found within 1.5 km. You will arrive with a bigger buffer and top up on the way next morning.",overnightCharge:"Overnight charging: start next day with",noOvernight:"No overnight charging: next day starts with",tooLong:"Long day: about {h} of driving and charging. Suggested overnight stop around",addStay:"Add as overnight stop",dayInfeasible:"{d}: ",s_maxday:"Max driving per day (h)",s_night:"Overnight charge to (%)",tipsT:"Tips for multi-day trips",tips:["Book hotels with EV charging (Booking.com / Google Maps filter “EV charging”), then you start each morning nearly full.","Pick the overnight town so that day 1 ends at a hotel, not on a motorway charger.","Set each day’s departure time: crowding is predicted for that day and hour.","Ski trips: roof box + cold use 25–40% more energy; the plan already accounts for it when you tick those options."],gpsDenied:"Location permission is blocked: allow location for this site in the browser (lock icon next to the address).",gpsFrame:"Open the app in Chrome/Safari at roamings.github.io/ev-charge-planner (previews block location), or type the start address.",gmapBlocked:"Google Maps script was blocked here (preview or ad blocker). Open the app in Chrome. Showing OpenStreetMap.",srvbusy:"The charger database server is busy. Please try again in a minute.",partial:"Some route sections could not load chargers (server busy). Plan may miss stations; try again for a full list.",gmapNeed:"Showing OpenStreetMap. Tap to add a Google API key for Google Maps.",gmapErr:"Google Maps could not load (check the key). Showing OpenStreetMap.",exportT:"Copy plan as text"},
 ko:{title:"EV 경로 충전 플래너",subtitle:"유럽 · 경로상 충전소 추천",settings:"⚙ 설정",settingsW:" 설정",from:"출발지",via:"경유지 (선택, ; 로 구분)",to:"목적지",soc:"현재 배터리 (%)",dep:"출발 시각",season:"날씨/계절",style:"운전 스타일",roofbox:"루프박스 장착",goal:"최적화 기준",g_fast:"최단 시간",g_bal:"균형",g_cheap:"최저 비용",plan:"경로 계획하기",settings_t:"설정",vehicle:"차량",v_name:"모델",v_cap:"사용 가능 배터리 (kWh)",v_cons:"120km/h 온화한 날 소비 (kWh/100km)",v_dc:"최대 DC 충전 (kW)",strategy:"충전 전략",s_res:"충전소 도착 시 최소 (%)",s_dres:"목적지 도착 시 최소 (%)",s_max:"최대 충전 (%)",s_minkw:"최소 충전기 출력 (kW)",s_corr:"경로에서 최대 우회 (km)",s_wait:"대기 예상이 이보다 길면 우회 (분)",countries:"국가",addc:"국가 추가 (ISO 코드, 예: hu, sk, es)",prices:"충전 사업자와 내 요금 (€/kWh)",prices_note:"기본값은 대략적인 비회원 가격이에요. BMW Charging, IONITY Plus, Tesla 멤버십, EnBW 등 실제 가입한 요금으로 바꿔주세요.",op:"사업자",pref:"선호",addop:"사업자 추가 (이름)",gkey:"Google Maps Platform API 키 (구글 지도, 실시간 빈 충전기, 교통 반영)",gkey_note:"“Maps JavaScript API”, “Places API (New)”, “Routes API”를 켜야 해요. 키는 이 브라우저에만 저장돼요.",reset:"초기화",save:"저장",
 seasons:{summer:"여름 (15°C 이상)",mild:"선선함 (5–15°C)",winter:"겨울 (5°C 미만)",snow:"한겨울/스키 (−5°C 미만)"},styles:{eco:"여유 (110km/h 이하)",norm:"보통 (130km/h 이하)",fast:"빠르게 (아우토반 150+)"},
 geocoding:"장소 찾는 중…",routing:"경로 계산 중…",chargers:"경로 주변 충전소 불러오는 중…",planning:"충전 계획 최적화 중…",live:"실시간 빈 충전기 확인 중 (Google)…",
@@ -844,7 +854,7 @@ nav:"길안내",gmaps:"구글맵",alts:"근처 대안 충전소",use:"이곳으�
 start:"실시간 주행 시작",stop_live:"실시간 주행 끝내기",updsoc:"배터리 % 업데이트",liveOn:"실시간 주행 중: 2분마다 다시 확인",better:"더 나은 충전소가 있어요: ",saves:"절약",switchTo:"바꾸기",
 saved:"최근 경로",nosaved:"계획한 경로가 여기에 저장돼요.",load:"불러오기",del:"삭제",teslaNote:"슈퍼차저: Tesla 앱(“Charge Your Other EV”)에서 충전 시작.",destination:"목적지",
 estNote:"혼잡도는 시간대, 요일, 계절, 충전기 수로 예측해요. Google 키가 있으면 가까워졌을 때 실시간 빈 자리 수를 반영해요. 가격은 설정에 넣은 값 기준 추정이에요.",gpsErr:"현재 위치를 가져올 수 없어요.",myLoc:"현재 위치",preferred:"선호",
-copied:"복사됨",gpsDenied:"위치 권한이 막혀 있어요. 주소창 왼쪽 자물쇠 아이콘에서 이 사이트의 위치를 허용해주세요.",gpsFrame:"미리보기 화면에서는 위치를 못 가져와요. Chrome에서 roamings.github.io/ev-charge-planner 로 열거나 출발 주소를 직접 입력하세요.",gmapBlocked:"여기서는 구글 지도 스크립트가 막혔어요 (미리보기 화면 또는 광고 차단). Chrome에서 열어주세요. 지금은 OpenStreetMap이에요.",srvbusy:"충전소 데이터 서버가 바빠요. 1분 뒤 다시 눌러주세요.",partial:"일부 구간의 충전소를 서버가 바빠서 못 불러왔어요. 빠진 충전소가 있을 수 있으니 잠시 뒤 다시 계획해보세요.",gmapNeed:"지금은 OpenStreetMap이에요. 눌러서 Google API 키를 넣으면 구글 지도로 바뀌어요.",gmapErr:"구글 지도를 불러오지 못했어요 (키 확인). OpenStreetMap으로 보여줘요.",exportT:"계획을 텍스트로 복사"},
+copied:"복사됨",multi:"여러 날 일정 (숙박지 포함)",addDay:"+ 숙박지 추가",night:"숙박",stay:"숙박지 (도시 또는 호텔 주소)",nextDep:"다음 날 출발 시각",hotelCh:"숙소 충전",hc_auto:"근처 자동 확인",hc_yes:"숙소에 충전기 있음",hc_no:"충전기 없음",day:"",tour:"여러 날 계획",dep_:"출발",arr_:"도착",chNear:"숙소 근처 충전기",noChNear:"1.5km 안에 충전기가 없어요. 도착 잔량을 넉넉히 남기고, 다음 날 아침 가는 길에 충전하도록 계획했어요.",overnightCharge:"숙소에서 밤새 충전: 다음 날 출발",noOvernight:"숙소 충전 없음: 다음 날 출발",tooLong:"하루에 가기엔 길어요 (운전과 충전 약 {h}). 숙박 추천 지점:",addStay:"숙박지로 추가",dayInfeasible:"{d}: ",s_maxday:"하루 최대 운전 (시간)",s_night:"숙소에서 충전 목표 (%)",tipsT:"여러 날 이동 팁",tips:["충전기 있는 숙소를 고르세요 (Booking.com·구글맵 필터 “EV charging”). 매일 아침 거의 가득 찬 상태로 출발해요.","첫날은 고속도로 충전소가 아니라 숙소에서 끝나도록 숙박 도시를 정하세요.","날짜별 출발 시각을 넣으세요. 그 요일과 시간 기준으로 혼잡도를 예측해요.","스키 여행은 루프박스와 추위로 전기를 25~40% 더 써요. 해당 옵션을 체크하면 계획에 반영돼요."],gpsDenied:"위치 권한이 막혀 있어요. 주소창 왼쪽 자물쇠 아이콘에서 이 사이트의 위치를 허용해주세요.",gpsFrame:"미리보기 화면에서는 위치를 못 가져와요. Chrome에서 roamings.github.io/ev-charge-planner 로 열거나 출발 주소를 직접 입력하세요.",gmapBlocked:"여기서는 구글 지도 스크립트가 막혔어요 (미리보기 화면 또는 광고 차단). Chrome에서 열어주세요. 지금은 OpenStreetMap이에요.",srvbusy:"충전소 데이터 서버가 바빠요. 1분 뒤 다시 눌러주세요.",partial:"일부 구간의 충전소를 서버가 바빠서 못 불러왔어요. 빠진 충전소가 있을 수 있으니 잠시 뒤 다시 계획해보세요.",gmapNeed:"지금은 OpenStreetMap이에요. 눌러서 Google API 키를 넣으면 구글 지도로 바뀌어요.",gmapErr:"구글 지도를 불러오지 못했어요 (키 확인). OpenStreetMap으로 보여줘요.",exportT:"계획을 텍스트로 복사"},
 de:{title:"EV Routen-Ladeplaner",subtitle:"Europa · Ladestopps auf deiner Route",settings:"⚙ Einstellungen",settingsW:" Einstellungen",from:"Start",via:"Über (optional, mit ; trennen)",to:"Ziel",soc:"Akku jetzt (%)",dep:"Abfahrt",season:"Bedingungen",style:"Fahrweise",roofbox:"Dachbox montiert",goal:"Optimieren für",g_fast:"Schnellste",g_bal:"Ausgewogen",g_cheap:"Günstigste",plan:"Route planen",settings_t:"Einstellungen",vehicle:"Fahrzeug",v_name:"Modell",v_cap:"Nutzbarer Akku (kWh)",v_cons:"Verbrauch bei 120 km/h, mild (kWh/100 km)",v_dc:"Max. DC-Leistung (kW)",strategy:"Strategie",s_res:"Ankunft am Lader mit ≥ (%)",s_dres:"Ankunft am Ziel mit ≥ (%)",s_max:"Laden bis (%)",s_minkw:"Min. Ladeleistung (kW)",s_corr:"Max. Umweg von der Route (km)",s_wait:"Umplanen bei Wartezeit > (min)",countries:"Länder",addc:"Land hinzufügen (ISO-Code, z. B. hu, sk, es)",prices:"Anbieter & dein Preis (€/kWh)",prices_note:"Standardwerte sind grobe Ad-hoc-Preise. Trag die Preise deiner Tarife ein (BMW Charging, IONITY Plus, Tesla-Mitgliedschaft, EnBW).",op:"Anbieter",pref:"Bevorzugt",addop:"Anbieter hinzufügen (Name)",gkey:"Google-Maps-Platform-API-Schlüssel (Google-Karte, Live-Verfügbarkeit, Verkehr)",gkey_note:"„Maps JavaScript API“, „Places API (New)“ und „Routes API“ aktivieren. Der Schlüssel bleibt nur in diesem Browser.",reset:"Zurücksetzen",save:"Speichern",
 seasons:{summer:"Sommer (>15 °C)",mild:"Mild (5–15 °C)",winter:"Winter (<5 °C)",snow:"Schnee / Skiurlaub (<−5 °C)"},styles:{eco:"Entspannt (≤110 km/h)",norm:"Normal (≤130 km/h)",fast:"Zügig (Autobahn 150+)"},
 geocoding:"Orte werden gesucht…",routing:"Route wird berechnet…",chargers:"Ladesäulen entlang der Route werden geladen…",planning:"Stopps werden optimiert…",live:"Live-Verfügbarkeit wird geprüft (Google)…",
@@ -856,7 +866,7 @@ nav:"Navigation",gmaps:"Google Maps",alts:"Alternativen in der Nähe",use:"Nehme
 start:"Live-Fahrt starten",stop_live:"Live-Fahrt beenden",updsoc:"Akku-% aktualisieren",liveOn:"Live-Fahrt: Prüfung alle 2 Minuten",better:"Bessere Option voraus: ",saves:"spart",switchTo:"Wechseln",
 saved:"Letzte Fahrten",nosaved:"Geplante Fahrten erscheinen hier.",load:"Laden",del:"Löschen",teslaNote:"Supercharger: in der Tesla-App starten („Andere E-Autos laden“).",destination:"Ziel",
 estNote:"Auslastung wird aus Uhrzeit, Wochentag, Saison und Anzahl Ladepunkte geschätzt; mit Google-Schlüssel fließen Live-Zahlen ein, wenn du nah bist. Preise sind deine Schätzwerte.",gpsErr:"Standort nicht verfügbar.",myLoc:"Mein Standort",preferred:"bevorzugt",
-copied:"Kopiert",gpsDenied:"Standortberechtigung blockiert: im Browser (Schloss-Symbol) für diese Seite erlauben.",gpsFrame:"In der Vorschau gibt es keinen Standort. App in Chrome unter roamings.github.io/ev-charge-planner öffnen oder Startadresse eingeben.",gmapBlocked:"Google-Maps-Skript wurde hier blockiert (Vorschau oder Werbeblocker). In Chrome öffnen. OpenStreetMap wird angezeigt.",srvbusy:"Der Ladesäulen-Server ist ausgelastet. Bitte in einer Minute erneut versuchen.",partial:"Einige Abschnitte konnten nicht geladen werden (Server ausgelastet). Evtl. fehlen Ladesäulen; später erneut planen.",gmapNeed:"OpenStreetMap aktiv. Tippen, um einen Google-API-Schlüssel für Google Maps einzutragen.",gmapErr:"Google Maps konnte nicht laden (Schlüssel prüfen). OpenStreetMap wird angezeigt.",exportT:"Plan als Text kopieren"}};
+copied:"Kopiert",multi:"Mehrtägige Reise (mit Übernachtung)",addDay:"+ Übernachtung hinzufügen",night:"Nacht",stay:"Übernachtung (Ort oder Hoteladresse)",nextDep:"Abfahrt am nächsten Morgen",hotelCh:"Laden im Hotel",hc_auto:"Automatisch prüfen",hc_yes:"Hotel hat Ladepunkt",hc_no:"Kein Ladepunkt",day:"Tag",tour:"Mehrtagesplan",dep_:"ab",arr_:"an",chNear:"Ladepunkte nahe der Unterkunft",noChNear:"Kein Ladepunkt im Umkreis von 1,5 km. Ankunft mit mehr Reserve, am nächsten Morgen unterwegs laden.",overnightCharge:"Über Nacht laden: nächster Tag startet mit",noOvernight:"Kein Laden über Nacht: nächster Tag startet mit",tooLong:"Langer Tag: ca. {h} Fahren und Laden. Vorschlag für Übernachtung bei",addStay:"Als Übernachtung hinzufügen",dayInfeasible:"{d}: ",s_maxday:"Max. Fahrzeit pro Tag (h)",s_night:"Über Nacht laden bis (%)",tipsT:"Tipps für mehrtägige Reisen",tips:["Hotels mit Ladestation buchen (Filter „E-Auto-Ladestation“ bei Booking.com / Google Maps), dann startest du morgens fast voll.","Übernachtungsort so wählen, dass Tag 1 am Hotel endet, nicht an der Autobahn.","Abfahrtszeit je Tag eintragen: Auslastung wird für Tag und Uhrzeit geschätzt.","Skiurlaub: Dachbox und Kälte brauchen 25–40 % mehr Energie; mit den Optionen ist das eingerechnet."],gpsDenied:"Standortberechtigung blockiert: im Browser (Schloss-Symbol) für diese Seite erlauben.",gpsFrame:"In der Vorschau gibt es keinen Standort. App in Chrome unter roamings.github.io/ev-charge-planner öffnen oder Startadresse eingeben.",gmapBlocked:"Google-Maps-Skript wurde hier blockiert (Vorschau oder Werbeblocker). In Chrome öffnen. OpenStreetMap wird angezeigt.",srvbusy:"Der Ladesäulen-Server ist ausgelastet. Bitte in einer Minute erneut versuchen.",partial:"Einige Abschnitte konnten nicht geladen werden (Server ausgelastet). Evtl. fehlen Ladesäulen; später erneut planen.",gmapNeed:"OpenStreetMap aktiv. Tippen, um einen Google-API-Schlüssel für Google Maps einzutragen.",gmapErr:"Google Maps konnte nicht laden (Schlüssel prüfen). OpenStreetMap wird angezeigt.",exportT:"Plan als Text kopieren"}};
 
 /* ---------- config (extend here) ---------- */
 const COUNTRY_NAMES={de:"DE",at:"AT",it:"IT",ch:"CH",fr:"FR",si:"SI",cz:"CZ",li:"LI",nl:"NL",be:"BE",lu:"LU",pl:"PL",hr:"HR",dk:"DK",hu:"HU",sk:"SK",es:"ES",pt:"PT",se:"SE",no:"NO"};
@@ -883,7 +893,7 @@ const DEFAULT_OPS=[
  {k:"GOFAST",m:"gofast",price:0.69,kw:150,n:6,dc:1},
  {k:"Petrol (SI)",m:"petrol",price:0.59,kw:150,n:4},
  {k:"Other",m:"",price:0.69,kw:50,n:2}];
-const DEFAULTS={vname:"BMW iX1 xDrive30",cap:64.7,cons:19,dc:130,res:15,dres:15,max:80,minkw:50,corr:3,wait:10,countries:DEFAULT_COUNTRIES,ops:DEFAULT_OPS,gkey:""};
+const DEFAULTS={vname:"BMW iX1 xDrive30",cap:64.7,cons:19,dc:130,res:15,dres:15,max:80,minkw:50,corr:3,wait:10,maxday:8,nightsoc:90,countries:DEFAULT_COUNTRIES,ops:DEFAULT_OPS,gkey:""};
 // iX1 DC charging curve (approx., kW by SoC %)
 const CURVE=[[0,105],[10,125],[20,130],[35,125],[50,105],[60,90],[70,75],[80,55],[90,30],[100,8]];
 const SEASON={summer:1.0,mild:1.08,winter:1.25,snow:1.38};
@@ -1062,7 +1072,7 @@ function waitMin(st,when){
 const riskOf=w=>w<3?"low":w<S.wait?"med":"high";
 
 /* ---------- planner (dynamic programming over stations along the route) ---------- */
-function plan(stations,opts){
+function plan(stations,opts){opts=opts||{};
   const{startKm=0,startSoc,totalKm,totalMin,startTime}=opts;
   const lam={fast:1,bal:6,cheap:25}[goal];const speed=totalKm/totalMin; // km/min
   const nodes=[{type:"start",km:startKm,off:0}].concat(stations.filter(s=>s.km>startKm+2&&s.km<totalKm-3)).concat([{type:"end",km:totalKm,off:0}]);
@@ -1070,7 +1080,7 @@ function plan(stations,opts){
   best[0]={cost:0,soc:startSoc,time:new Date(startTime),prev:-1};
   const maxLegSoc=S.max-S.res,buf=3;
   for(let j=1;j<N;j++){
-    const nj=nodes[j],resJ=nj.type==="end"?S.dres:S.res;
+    const nj=nodes[j],resJ=nj.type==="end"?(opts.dres??S.dres):S.res;
     for(let i=0;i<j;i++){
       const bi=best[i];if(!bi)continue;const ni=nodes[i];
       const legKm=nj.km-ni.km+(ni.off||0)*1.3+(nj.off||0)*1.3;
@@ -1118,8 +1128,9 @@ function plan(stations,opts){
 /* ---------- main flow ---------- */
 function depTime(){const v=$("dep").value;return v?new Date(v):new Date()}
 async function runPlan(e){
-  e&&e.preventDefault();msg("");trip_warn="";$("btnPlan").disabled=true;
+  e&&e.preventDefault();msg("");trip_warn="";$("btnPlan").disabled=true;tour=null;
   try{
+    if($("multi").checked&&[...$("days").children].some(d=>d.querySelector(".dplace").value.trim())){await runTour();return}
     status(t("geocoding"),0.05);
     const names=[$("from").value||t("myLoc"),...$("via").value.split(";").map(s=>s.trim()).filter(Boolean),$("to").value];
     const pts=[];for(const n of names){pts.push(await geocode(n));await new Promise(r=>setTimeout(r,250))}
@@ -1136,11 +1147,12 @@ async function runPlan(e){
     if(!trip.plan)throw new Error(t("infeasible"));
     if(S.gkey){status(t("live"),0.9);await refreshLive(true)}
     status("",null);saveTrip();renderPlan();drawMap(true);if(trip_warn){msg(trip_warn);trip_warn=""}
-  }catch(err){status("",null);msg((err.message.startsWith(t("noplace"))||err.message===t("nostations")||err.message===t("infeasible")||err.message===t("noroute")||err.message===t("srvbusy"))?err.message:t("neterr")+(/^5\d\d/.test(err.message)?err.message.slice(0,3)+" ("+t("srvbusy")+")":err.message.replace(/<[^>]*>/g," ").slice(0,120)),"err")}
+    suggestStay();
+  }catch(err){status("",null);msg((err.message.startsWith(t("noplace"))||err.message===t("nostations")||err.message===t("infeasible")||err.message===t("noroute")||err.message===t("srvbusy")||err.message.endsWith(t("infeasible")))?err.message:t("neterr")+(/^5\d\d/.test(err.message)?err.message.slice(0,3)+" ("+t("srvbusy")+")":err.message.replace(/<[^>]*>/g," ").slice(0,120)),"err")}
   finally{$("btnPlan").disabled=false}
 }
 function doPlan(fromKm,soc,time){
-  trip.plan=plan(trip.stations,{startKm:fromKm||0,startSoc:soc??trip.startSoc,totalKm:trip.route.km,totalMin:trip.route.min,startTime:time||trip.startTime});
+  trip.plan=plan(trip.stations,{dres:trip.dres,startKm:fromKm||0,startSoc:soc??trip.startSoc,totalKm:trip.route.km,totalMin:trip.route.min,startTime:time||trip.startTime});
   trip.planFromKm=fromKm||0;
 }
 async function refreshLive(replan){
@@ -1148,6 +1160,89 @@ async function refreshLive(replan){
   const set=new Set();trip.plan.stops.forEach(s=>{set.add(s.st);s.alts.forEach(a=>set.add(a.st))});
   await Promise.all([...set].slice(0,12).map(liveFor));
   if(replan){const old=trip.plan;doPlan(trip.planFromKm,trip.curSoc??trip.startSoc,trip.curTime);if(!trip.plan)trip.plan=old}
+}
+
+/* ---------- multi-day ---------- */
+let tour=null;
+const dayLbl=i=>lang==="ko"?`${i}일차`:`${t("day")} ${i}`;
+function addDayRow(place,dep){
+  const box=$("days"),i=box.children.length+1,d=document.createElement("div");d.className="dayrow";
+  d.innerHTML=`<div class="dh"><span>🏨 ${esc(t("night"))} ${i}</span><button type="button" class="sm" data-rm>✕</button></div>
+  <label>${esc(t("stay"))}</label><input class="dplace" autocomplete="off">
+  <div class="row"><div><label>${esc(t("nextDep"))}</label><input type="datetime-local" class="ddep"></div>
+  <div><label>${esc(t("hotelCh"))}</label><select class="dhotel"><option value="auto">${esc(t("hc_auto"))}</option><option value="yes">${esc(t("hc_yes"))}</option><option value="no">${esc(t("hc_no"))}</option></select></div></div>`;
+  box.appendChild(d);d.querySelector(".dplace").value=place||"";
+  const base=depTime();const nd=new Date(base.getFullYear(),base.getMonth(),base.getDate()+i,8,30);
+  d.querySelector(".ddep").value=dep||`${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,"0")}-${String(nd.getDate()).padStart(2,"0")}T08:30`;
+}
+function renumberDays(){[...$("days").children].forEach((d,k)=>d.querySelector(".dh span").textContent=`🏨 ${t("night")} ${k+1}`)}
+function setMulti(on){$("multi").checked=on;$("days").hidden=!on;$("addDay").hidden=!on;if(on&&!$("days").children.length)addDayRow()}
+async function hotelChargers(pt){
+  const out=[];
+  try{
+    const j=await overpass(`[out:json][timeout:20];(node["amenity"="charging_station"](around:1500,${pt.lat},${pt.lon});way["amenity"="charging_station"](around:1500,${pt.lat},${pt.lon}););out center tags 30;`);
+    for(const e of j.elements){const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(lat==null)continue;const tg=e.tags||{},op=opOf(tg);let kw=0;
+      for(const[k,v]of Object.entries(tg))if(/:output$/.test(k)||k==="maxpower"){const n=parseFloat(String(v).replace(",","."));if(!isNaN(n))kw=Math.max(kw,n>1000?n/1000:n)}
+      if(!kw)kw=hasCombo(tg)?50:11;
+      if(tg.access&&/private|^no$/.test(tg.access))continue;
+      out.push({name:tg.name||tg.operator||tg.brand||"EV",op:op.k,kw,lat,lon,d:hav([pt.lat,pt.lon],[lat,lon])});}
+  }catch(e){console.warn("hotel chargers",e);return null}
+  return out.sort((a,b)=>a.d-b.d).slice(0,5);
+}
+async function buildLeg(a,b,soc,time,dres,label){
+  const r=await route([a,b]);const line=prepLine(r.line);{const gk=line[line.length-1].km;if(gk>1)r.km=gk}
+  status(`${label} · ${t("chargers")}`,null);
+  const stations=await loadStations(line);
+  const leg={pts:[a,b],route:r,line,stations,startSoc:soc,startTime:time,from:a.name,to:b.name,via:"",dres};
+  const keep=trip;trip=leg;doPlan();trip=keep;
+  if(!leg.plan)throw new Error(t("dayInfeasible").replace("{d}",label)+t("infeasible"));
+  return leg;
+}
+async function runTour(){
+  const rows=[...$("days").children].map(d=>({place:d.querySelector(".dplace").value.trim(),dep:d.querySelector(".ddep").value,hotel:d.querySelector(".dhotel").value})).filter(r=>r.place);
+  status(t("geocoding"),null);
+  const names=[$("from").value||t("myLoc"),...rows.map(r=>r.place),$("to").value];
+  const pts=[];for(const n of names){pts.push(await geocode(n));await new Promise(r=>setTimeout(r,250))}
+  for(let i=0;i<rows.length;i++){const r=rows[i];r.pt=pts[i+1];r.near=r.hotel==="no"?[]:await hotelChargers(r.pt);
+    r.charge=r.hotel==="yes"||(r.hotel==="auto"&&!!(r.near&&r.near.some(c=>c.d<0.4)))}
+  const legs=[];let soc=+$("soc").value,time=depTime();
+  for(let i=0;i<pts.length-1;i++){
+    const night=rows[i];status(`${dayLbl(i+1)} · ${t("routing")}`,null);
+    const dres=night&&!night.charge?Math.max(S.dres,30):S.dres;
+    const leg=await buildLeg(pts[i],pts[i+1],soc,time,dres,dayLbl(i+1));leg.night=night;legs.push(leg);
+    if(night){soc=night.charge?Math.max(leg.plan.arrSoc,S.nightsoc??90):leg.plan.arrSoc;night.nextSoc=soc;
+      const arr=leg.plan.arrive;time=night.dep?new Date(night.dep):new Date(arr.getFullYear(),arr.getMonth(),arr.getDate()+1,8,30);if(time<arr)time=new Date(arr.getTime()+10*3600000)}
+  }
+  tour={legs,active:0};trip=legs[0];
+  if(S.gkey){status(t("live"),null);await refreshLive(true)}
+  status("",null);saveTrip();renderPlan();drawMap(true);if(trip_warn){msg(trip_warn);trip_warn=""}
+}
+function tourCard(){
+  if(!tour)return"";const L=tour.legs;
+  const tot=L.reduce((a,l)=>({km:a.km+l.route.km,ch:a.ch+l.plan.chargeT,eur:a.eur+l.plan.eurT}),{km:0,ch:0,eur:0});
+  let h=`<div class="card"><b>${esc(t("tour"))}</b> · ${Math.round(tot.km)} km · ${esc(t("charge"))} ${fmtDur(tot.ch)} · €${tot.eur.toFixed(0)}
+  <div class="daytabs">${L.map((l,i)=>`<button type="button" data-day="${i}" class="${i===tour.active?"on":""}">${esc(dayLbl(i+1))}</button>`).join("")}</div>`;
+  L.forEach((l,i)=>{const p=l.plan;
+    h+=`<div class="altrow"><div><b>${esc(dayLbl(i+1))}</b> ${esc(l.from)} → ${esc(l.to)}<br><span class="muted">${esc(t("dep_"))} ${l.startTime.toLocaleDateString(lang==="ko"?"ko-KR":lang,{weekday:"short",day:"numeric",month:"numeric"})} ${hhmm(l.startTime)} · ${Math.round(l.startSoc)}% → ${esc(t("arr_"))} ${hhmm(p.arrive)} · ${Math.round(p.arrSoc)}% · ${p.stops.length} ${esc(t("stops"))}</span></div></div>`;
+    const n=l.night;if(n){
+      h+=`<div class="night">🏨 ${esc(t("night"))} ${i+1}: <b>${esc(n.place)}</b><br>${n.charge?`⚡ ${esc(t("overnightCharge"))} ${Math.round(n.nextSoc)}%`:`${esc(t("noOvernight"))} ${Math.round(n.nextSoc)}%`}`;
+      if(n.near&&n.near.length)h+=`<div class="muted" style="margin-top:4px">${esc(t("chNear"))}:</div>`+n.near.slice(0,3).map(c=>`<div class="altrow"><span>${esc(c.name)} · ${Math.round(c.kw)} kW · ${c.d<1?Math.round(c.d*1000)+" m":c.d.toFixed(1)+" km"}</span><span class="acts"><a class="alt" href="${gmapsDir(c.lat,c.lon)}" target="_blank" rel="noopener">➤</a></span></div>`).join("");
+      else if(n.near)h+=`<div class="muted">${esc(t("noChNear"))}</div>`;
+      h+=`</div>`}
+  });
+  h+=`<details class="alts"><summary>${esc(t("tipsT"))}</summary><ul class="muted">${t("tips").map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div>`;
+  return h;
+}
+async function suggestStay(){
+  if(tour||!trip||!trip.plan)return;const p=trip.plan,tot=(p.arrive-trip.startTime)/60000,maxd=(S.maxday??8)*60;
+  if(tot<=maxd)return;
+  const nights=Math.ceil(tot/maxd)-1,sug=[];
+  for(let k=1;k<=nights;k++){const target=trip.route.km*k/(nights+1);const q=trip.line.find(x=>x.km>=target)||trip.line[trip.line.length-1];
+    try{const j=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=${lang}&lat=${q.p[0]}&lon=${q.p[1]}`);const a=j.address||{};sug.push(a.city||a.town||a.village||a.county||j.name||`${q.p[0].toFixed(4)},${q.p[1].toFixed(4)}`)}catch(e){sug.push(`${q.p[0].toFixed(4)},${q.p[1].toFixed(4)}`)}}
+  const box=document.createElement("div");box.className="banner";
+  box.innerHTML=`${esc(t("tooLong").replace("{h}",fmtDur(tot)))} <b>${sug.map(esc).join(", ")}</b> <button type="button" class="sm" id="btnStay" style="margin-left:6px">${esc(t("addStay"))}</button>`;
+  const r=$("result");r.insertBefore(box,r.firstChild);
+  $("btnStay").onclick=()=>{$("days").innerHTML="";sug.forEach(x=>addDayRow(x));setMulti(true);window.scrollTo({top:0,behavior:"smooth"})};
 }
 
 /* ---------- rendering ---------- */
@@ -1161,7 +1256,7 @@ function riskTag(w){const r=riskOf(w.w);return`<span class="tag risk-${r}">${esc
 function renderPlan(){
   const p=trip.plan,r=trip.route,el=$("result");if(!p){el.innerHTML="";return}
   const driveMin=r.min*(1-trip.planFromKm/r.km);
-  let h=`<div class="card"><div class="muted">${esc(trip.from)} → ${esc(trip.to)} · ${esc(r.src)}</div>
+  let h=tourCard()+`<div class="card"><div class="muted">${tour?esc(dayLbl(tour.active+1))+" · ":""}${esc(trip.from)} → ${esc(trip.to)} · ${esc(r.src)}</div>
   <div class="sum"><div><b>${Math.round(r.km)} km</b><span>${esc(t("dist"))}</span></div><div><b>${hhmm(p.arrive)}</b><span>${esc(t("arrive"))}</span></div><div><b>${Math.round(p.arrSoc)}%</b><span>${esc(t("arrsoc"))}</span></div>
   <div><b>${fmtDur(driveMin)}</b><span>${esc(t("drive"))}</span></div><div><b>${fmtDur(p.chargeT)}</b><span>${esc(t("charge"))} · ${p.stops.length} ${esc(t("stops"))}</span></div><div><b>€${p.eurT.toFixed(0)}</b><span>${esc(t("cost"))}${p.waitT>=1?` · ${esc(t("wait"))} ${Math.round(p.waitT)}′`:""}</span></div></div>
   <div class="acts" style="margin-top:10px"><a href="${tripLink()}" target="_blank" rel="noopener">🗺 ${esc(t("tripAll"))}</a></div>
@@ -1265,14 +1360,14 @@ function renderSaved(){const l=LS("trips")||[];$("saved").innerHTML=`<b>${esc(t(
 
 /* ---------- settings ---------- */
 function openSettings(){
-  $("s_vname").value=S.vname;$("s_cap").value=S.cap;$("s_cons").value=S.cons;$("s_dc").value=S.dc;$("s_res").value=S.res;$("s_dres").value=S.dres;$("s_max").value=S.max;$("s_minkw").value=S.minkw;$("s_corr").value=S.corr;$("s_wait").value=S.wait;$("s_gkey").value=S.gkey;
+  $("s_vname").value=S.vname;$("s_cap").value=S.cap;$("s_cons").value=S.cons;$("s_dc").value=S.dc;$("s_res").value=S.res;$("s_dres").value=S.dres;$("s_max").value=S.max;$("s_minkw").value=S.minkw;$("s_corr").value=S.corr;$("s_wait").value=S.wait;$("s_maxday").value=S.maxday??8;$("s_nightsoc").value=S.nightsoc??90;$("s_gkey").value=S.gkey;
   renderCountries();renderOps();$("dlg").showModal();
 }
 let tmpC,tmpO;
 function renderCountries(){tmpC=tmpC||[...S.countries];const all=[...new Set([...Object.keys(COUNTRY_NAMES),...tmpC])];$("s_countries").innerHTML=all.map(c=>`<label class="tag" style="margin:0;cursor:pointer"><input type="checkbox" data-c="${esc(c)}" ${tmpC.includes(c)?"checked":""} style="width:auto;min-height:0"> ${esc((COUNTRY_NAMES[c]||c).toUpperCase())}</label>`).join("")}
 function renderOps(){tmpO=tmpO||S.ops.map(o=>({...o}));$("s_ops").innerHTML=tmpO.map((o,i)=>`<tr><td>${esc(o.k)}</td><td><input type="number" step="0.01" data-op="${i}" value="${o.price}"></td><td><input type="checkbox" data-pref="${i}" ${o.pref?"checked":""} style="width:auto;min-height:0"></td></tr>`).join("")}
 function saveSettings(){
-  const n=id=>+$(id).value;S={...S,vname:$("s_vname").value,cap:n("s_cap"),cons:n("s_cons"),dc:n("s_dc"),res:n("s_res"),dres:n("s_dres"),max:n("s_max"),minkw:n("s_minkw"),corr:n("s_corr"),wait:n("s_wait"),gkey:$("s_gkey").value.trim()};
+  const n=id=>+$(id).value;S={...S,vname:$("s_vname").value,cap:n("s_cap"),cons:n("s_cons"),dc:n("s_dc"),res:n("s_res"),dres:n("s_dres"),max:n("s_max"),minkw:n("s_minkw"),corr:n("s_corr"),wait:n("s_wait"),maxday:n("s_maxday")||8,nightsoc:n("s_nightsoc")||90,gkey:$("s_gkey").value.trim()};
   document.querySelectorAll("[data-c]").forEach(c=>{const k=c.dataset.c;if(c.checked&&!tmpC.includes(k))tmpC.push(k);if(!c.checked)tmpC=tmpC.filter(x=>x!==k)});
   document.querySelectorAll("[data-op]").forEach(i=>tmpO[+i.dataset.op].price=+i.value);document.querySelectorAll("[data-pref]").forEach(i=>tmpO[+i.dataset.pref].pref=i.checked);
   const keyChanged=S.gkey!==(LS("settings")||{}).gkey&&!!(S.gkey||(LS("settings")||{}).gkey);
@@ -1282,6 +1377,9 @@ function saveSettings(){
 
 /* ---------- events ---------- */
 $("tripForm").addEventListener("submit",runPlan);
+$("multi").addEventListener("change",e=>setMulti(e.target.checked));
+$("addDay").addEventListener("click",()=>addDayRow());
+$("days").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){b.closest(".dayrow").remove();renumberDays()}});
 $("lang").addEventListener("change",e=>{lang=e.target.value;SS("lang",lang);applyLang()});
 $("btnSet").addEventListener("click",openSettings);
 $("mapnote").addEventListener("click",openSettings);
@@ -1298,6 +1396,7 @@ $("result").addEventListener("click",async e=>{
   else if(b.id==="btnSoc"){const box=document.createElement("div");box.className="card";box.innerHTML=`<label>${esc(t("updsoc"))}</label><div class="row"><input type="number" min="1" max="100" value="${Math.round(trip.curSoc)}" id="socNew"><button class="narrow pri" style="width:auto" id="socOk">OK</button></div>`;b.closest(".card").after(box);$("socOk").onclick=()=>{trip.curSoc=+$("socNew").value;box.remove();liveTick()}}
   else if(b.id==="btnCopy"){try{await navigator.clipboard.writeText(planText());b.textContent="✓ "+t("copied")}catch(err){}}
   else if(b.dataset.use)useAlt(b.dataset.use,+b.dataset.k);
+  else if(b.dataset.day!=null&&tour){tour.active=+b.dataset.day;trip=tour.legs[tour.active];renderPlan();drawMap(true)}
 });
 $("saved").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=LS("trips")||[];if(b.dataset.load!=null){const x=l[+b.dataset.load];$("from").value=x.from;$("to").value=x.to;$("via").value=x.via||"";window.scrollTo({top:0,behavior:"smooth"})}if(b.dataset.del!=null){l.splice(+b.dataset.del,1);SS("trips",l);renderSaved()}});
 
