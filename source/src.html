@@ -146,6 +146,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;borde
     <div><label data-t="s_maxday">Max driving per day (h)</label><input id="s_maxday" type="number" step="0.5"></div>
     <div><label data-t="s_night">Overnight charge to (%)</label><input id="s_nightsoc" type="number"></div>
   </div>
+  <div class="row">
+    <div><label data-t="s_height">Car height (m)</label><input id="s_height" type="number" step="0.01"></div>
+    <div><label data-t="s_boxh">Height with roof box (m)</label><input id="s_boxh" type="number" step="0.01"></div>
+  </div>
   <h3 data-t="countries">Countries</h3>
   <div id="s_countries" class="tags"></div>
   <div class="row"><div><label data-t="addc">Add country (ISO code, e.g. hu, sk, es)</label><input id="s_addc" maxlength="2"></div><button type="button" class="narrow" id="s_addcb">+</button></div>
@@ -176,7 +180,7 @@ nav:"Navigate",gmaps:"Google Maps",alts:"Alternatives nearby",use:"Use",tripAll:
 start:"Start live trip",stop_live:"Stop live trip",updsoc:"Update battery %",liveOn:"Live trip: re-checking every 2 minutes",better:"Better option ahead: ",saves:"saves",switchTo:"Switch",
 saved:"Recent trips",nosaved:"Your planned trips appear here.",load:"Load",del:"Delete",teslaNote:"Supercharger: start in the Tesla app (“Charge your other EV”).",destination:"Destination",
 estNote:"Crowding is predicted from time of day, weekday, season and number of stalls; with a Google key, live counts are blended in when you're close. Prices are your estimates.",gpsErr:"Location not available.",myLoc:"My location",preferred:"preferred",
-copied:"Copied",multi:"Multi-day trip (overnight stops)",addDay:"+ Add overnight stop",night:"Night",stay:"Overnight stay (city or hotel address)",nextDep:"Next morning departure",hotelCh:"Charging at the hotel",hc_auto:"Auto-check nearby",hc_yes:"Yes, hotel has a charger",hc_no:"No charger",day:"Day",tour:"Multi-day plan",dep_:"dep.",arr_:"arr.",chNear:"Chargers near your stay",noChNear:"No charger found within 1.5 km. You will arrive with a bigger buffer and top up on the way next morning.",overnightCharge:"Overnight charging: start next day with",noOvernight:"No overnight charging: next day starts with",tooLong:"Long day: about {h} of driving and charging. Suggested overnight stop around",addStay:"Add as overnight stop",dayInfeasible:"{d}: ",s_maxday:"Max driving per day (h)",s_night:"Overnight charge to (%)",tipsT:"Tips for multi-day trips",tips:["Book hotels with EV charging (Booking.com / Google Maps filter “EV charging”), then you start each morning nearly full.","Pick the overnight town so that day 1 ends at a hotel, not on a motorway charger.","Set each day’s departure time: crowding is predicted for that day and hour.","Ski trips: roof box + cold use 25–40% more energy; the plan already accounts for it when you tick those options."],gpsDenied:"Location permission is blocked: allow location for this site in the browser (lock icon next to the address).",gpsFrame:"Open the app in Chrome/Safari at roamings.github.io/ev-charge-planner (previews block location), or type the start address.",gmapBlocked:"Google Maps script was blocked here (preview or ad blocker). Open the app in Chrome. Showing OpenStreetMap.",srvbusy:"The charger database server is busy. Please try again in a minute.",partial:"Some route sections could not load chargers (server busy). Plan may miss stations; try again for a full list.",gmapNeed:"Showing OpenStreetMap. Tap to add a Google API key for Google Maps.",gmapErr:"Google Maps could not load (check the key). Showing OpenStreetMap.",exportT:"Copy plan as text"},
+copied:"Copied",s_height:"Car height (m)",s_boxh:"Height with roof box (m)",indoorWarn:"Indoor/underground charger: check the height limit with your roof box",hT:"Roof box: vehicle height {h} m",hBody:"Most underground and multi-storey garages allow only 2.00–2.10 m. Chargers tagged with a lower height limit are left out, and indoor chargers are avoided. Check the sign at the entrance.",ztlT:"ZTL (limited traffic zone) on your route",ztlIntro:"Entering an active ZTL without a permit is fined automatically by camera (about €80–335 per gate). Times below are your ETA.",ztlOn:"Active at your ETA: do not drive in",ztlOff:"Not active at your ETA",ztlUnknown:"Hours vary: check the gate sign",ztlEdge:"near the zone edge",ztlVaries:"Hours vary by zone, often 24/7",daily:"Daily",exAug:"except Aug",monthS:"",k_dest:"arrival",k_leave:"departure",k_stop:"charging stop",ev_fi:"EVs are not exempt automatically. A hotel inside the ZTL can register your plate for arrival and departure; most Airbnbs cannot.",ev_rm:"EVs need a paid permit from July 2026; visitors cannot enter during active hours without hotel registration.",ev_mi:"Area C is free for battery EVs, but email your registration document to the Area C office before the first entry with a German plate.",ev_bo:"Battery EVs may enter after registering the plate online (BomoB).",parkNoLimit:"Garages without a height limit",ztlTips:["Gate sign VARCO ATTIVO = active, do not enter. VARCO NON ATTIVO = you may pass.","Google Maps does not route around ZTLs. Park outside and walk, or ask your hotel to register the plate before you arrive.","Charging stops are planned outside ZTLs where possible; a red tag means the charger itself is inside."],tollT:"Tolls and vignettes",est:"estimate",tollNote:"Estimates assume motorways for the whole distance in that country. Check official calculators (autostrade.it) for exact prices.",toll_it:"Pay per km. Take a ticket at entry, pay at exit in a lane marked CARTE (card) or the blue card lanes. Avoid yellow TELEPASS-only lanes without a device. Visa/Mastercard work.",toll_at:"Digital vignette required (asfinag.at, buy before driving). Brenner A13 and some tunnels have an extra section toll.",toll_ch:"Vignette CHF 40 required (via.admin.ch e-vignette, linked to your plate).",toll_si:"E-vignette required (evinjeta.dars.si).",toll_cz:"E-vignette required (edalnice.cz).",toll_sk:"E-vignette required (eznamka.sk).",toll_hu:"E-vignette required (nemzetiutdij.hu).",toll_fr:"Pay per section at booths (card).",toll_hr:"Pay per section at booths (card).",toll_vig:"Vignette required.",toll_free:"No motorway toll for cars.",toll_gen:"Check local toll rules.",multi:"Multi-day trip (overnight stops)",addDay:"+ Add overnight stop",night:"Night",stay:"Overnight stay (city or hotel address)",nextDep:"Next morning departure",hotelCh:"Charging at the hotel",hc_auto:"Auto-check nearby",hc_yes:"Yes, hotel has a charger",hc_no:"No charger",day:"Day",tour:"Multi-day plan",dep_:"dep.",arr_:"arr.",chNear:"Chargers near your stay",noChNear:"No charger found within 1.5 km. You will arrive with a bigger buffer and top up on the way next morning.",overnightCharge:"Overnight charging: start next day with",noOvernight:"No overnight charging: next day starts with",tooLong:"Long day: about {h} of driving and charging. Suggested overnight stop around",addStay:"Add as overnight stop",dayInfeasible:"{d}: ",s_maxday:"Max driving per day (h)",s_night:"Overnight charge to (%)",tipsT:"Tips for multi-day trips",tips:["Book hotels with EV charging (Booking.com / Google Maps filter “EV charging”), then you start each morning nearly full.","Pick the overnight town so that day 1 ends at a hotel, not on a motorway charger.","Set each day’s departure time: crowding is predicted for that day and hour.","Ski trips: roof box + cold use 25–40% more energy; the plan already accounts for it when you tick those options."],gpsDenied:"Location permission is blocked: allow location for this site in the browser (lock icon next to the address).",gpsFrame:"Open the app in Chrome/Safari at roamings.github.io/ev-charge-planner (previews block location), or type the start address.",gmapBlocked:"Google Maps script was blocked here (preview or ad blocker). Open the app in Chrome. Showing OpenStreetMap.",srvbusy:"The charger database server is busy. Please try again in a minute.",partial:"Some route sections could not load chargers (server busy). Plan may miss stations; try again for a full list.",gmapNeed:"Showing OpenStreetMap. Tap to add a Google API key for Google Maps.",gmapErr:"Google Maps could not load (check the key). Showing OpenStreetMap.",exportT:"Copy plan as text"},
 ko:{title:"EV 경로 충전 플래너",subtitle:"유럽 · 경로상 충전소 추천",settings:"⚙ 설정",settingsW:" 설정",from:"출발지",via:"경유지 (선택, ; 로 구분)",to:"목적지",soc:"현재 배터리 (%)",dep:"출발 시각",season:"날씨/계절",style:"운전 스타일",roofbox:"루프박스 장착",goal:"최적화 기준",g_fast:"최단 시간",g_bal:"균형",g_cheap:"최저 비용",plan:"경로 계획하기",settings_t:"설정",vehicle:"차량",v_name:"모델",v_cap:"사용 가능 배터리 (kWh)",v_cons:"120km/h 온화한 날 소비 (kWh/100km)",v_dc:"최대 DC 충전 (kW)",strategy:"충전 전략",s_res:"충전소 도착 시 최소 (%)",s_dres:"목적지 도착 시 최소 (%)",s_max:"최대 충전 (%)",s_minkw:"최소 충전기 출력 (kW)",s_corr:"경로에서 최대 우회 (km)",s_wait:"대기 예상이 이보다 길면 우회 (분)",countries:"국가",addc:"국가 추가 (ISO 코드, 예: hu, sk, es)",prices:"충전 사업자와 내 요금 (€/kWh)",prices_note:"기본값은 대략적인 비회원 가격이에요. BMW Charging, IONITY Plus, Tesla 멤버십, EnBW 등 실제 가입한 요금으로 바꿔주세요.",op:"사업자",pref:"선호",addop:"사업자 추가 (이름)",gkey:"Google Maps Platform API 키 (구글 지도, 실시간 빈 충전기, 교통 반영)",gkey_note:"“Maps JavaScript API”, “Places API (New)”, “Routes API”를 켜야 해요. 키는 이 브라우저에만 저장돼요.",reset:"초기화",save:"저장",
 seasons:{summer:"여름 (15°C 이상)",mild:"선선함 (5–15°C)",winter:"겨울 (5°C 미만)",snow:"한겨울/스키 (−5°C 미만)"},styles:{eco:"여유 (110km/h 이하)",norm:"보통 (130km/h 이하)",fast:"빠르게 (아우토반 150+)"},
 geocoding:"장소 찾는 중…",routing:"경로 계산 중…",chargers:"경로 주변 충전소 불러오는 중…",planning:"충전 계획 최적화 중…",live:"실시간 빈 충전기 확인 중 (Google)…",
@@ -188,7 +192,7 @@ nav:"길안내",gmaps:"구글맵",alts:"근처 대안 충전소",use:"이곳으�
 start:"실시간 주행 시작",stop_live:"실시간 주행 끝내기",updsoc:"배터리 % 업데이트",liveOn:"실시간 주행 중: 2분마다 다시 확인",better:"더 나은 충전소가 있어요: ",saves:"절약",switchTo:"바꾸기",
 saved:"최근 경로",nosaved:"계획한 경로가 여기에 저장돼요.",load:"불러오기",del:"삭제",teslaNote:"슈퍼차저: Tesla 앱(“Charge Your Other EV”)에서 충전 시작.",destination:"목적지",
 estNote:"혼잡도는 시간대, 요일, 계절, 충전기 수로 예측해요. Google 키가 있으면 가까워졌을 때 실시간 빈 자리 수를 반영해요. 가격은 설정에 넣은 값 기준 추정이에요.",gpsErr:"현재 위치를 가져올 수 없어요.",myLoc:"현재 위치",preferred:"선호",
-copied:"복사됨",multi:"여러 날 일정 (숙박지 포함)",addDay:"+ 숙박지 추가",night:"숙박",stay:"숙박지 (도시 또는 호텔 주소)",nextDep:"다음 날 출발 시각",hotelCh:"숙소 충전",hc_auto:"근처 자동 확인",hc_yes:"숙소에 충전기 있음",hc_no:"충전기 없음",day:"",tour:"여러 날 계획",dep_:"출발",arr_:"도착",chNear:"숙소 근처 충전기",noChNear:"1.5km 안에 충전기가 없어요. 도착 잔량을 넉넉히 남기고, 다음 날 아침 가는 길에 충전하도록 계획했어요.",overnightCharge:"숙소에서 밤새 충전: 다음 날 출발",noOvernight:"숙소 충전 없음: 다음 날 출발",tooLong:"하루에 가기엔 길어요 (운전과 충전 약 {h}). 숙박 추천 지점:",addStay:"숙박지로 추가",dayInfeasible:"{d}: ",s_maxday:"하루 최대 운전 (시간)",s_night:"숙소에서 충전 목표 (%)",tipsT:"여러 날 이동 팁",tips:["충전기 있는 숙소를 고르세요 (Booking.com·구글맵 필터 “EV charging”). 매일 아침 거의 가득 찬 상태로 출발해요.","첫날은 고속도로 충전소가 아니라 숙소에서 끝나도록 숙박 도시를 정하세요.","날짜별 출발 시각을 넣으세요. 그 요일과 시간 기준으로 혼잡도를 예측해요.","스키 여행은 루프박스와 추위로 전기를 25~40% 더 써요. 해당 옵션을 체크하면 계획에 반영돼요."],gpsDenied:"위치 권한이 막혀 있어요. 주소창 왼쪽 자물쇠 아이콘에서 이 사이트의 위치를 허용해주세요.",gpsFrame:"미리보기 화면에서는 위치를 못 가져와요. Chrome에서 roamings.github.io/ev-charge-planner 로 열거나 출발 주소를 직접 입력하세요.",gmapBlocked:"여기서는 구글 지도 스크립트가 막혔어요 (미리보기 화면 또는 광고 차단). Chrome에서 열어주세요. 지금은 OpenStreetMap이에요.",srvbusy:"충전소 데이터 서버가 바빠요. 1분 뒤 다시 눌러주세요.",partial:"일부 구간의 충전소를 서버가 바빠서 못 불러왔어요. 빠진 충전소가 있을 수 있으니 잠시 뒤 다시 계획해보세요.",gmapNeed:"지금은 OpenStreetMap이에요. 눌러서 Google API 키를 넣으면 구글 지도로 바뀌어요.",gmapErr:"구글 지도를 불러오지 못했어요 (키 확인). OpenStreetMap으로 보여줘요.",exportT:"계획을 텍스트로 복사"},
+copied:"복사됨",s_height:"차량 높이 (m)",s_boxh:"루프박스 장착 시 높이 (m)",indoorWarn:"실내·지하 충전소예요. 루프박스 높이로 들어갈 수 있는지 확인하세요",hT:"루프박스 장착: 차량 높이 {h}m",hBody:"지하·실내 주차장은 대부분 2.00~2.10m까지만 들어갈 수 있어요. 높이 제한이 낮게 표시된 충전소는 빼고, 실내 충전소는 가능하면 피해서 계획했어요. 입구 표지판을 꼭 확인하세요.",ztlT:"경로에 ZTL(교통 제한 구역)이 있어요",ztlIntro:"단속 시간에 허가 없이 들어가면 카메라로 자동 과태료가 나와요 (게이트당 약 €80~335). 아래 시각은 예상 도착 시각이에요.",ztlOn:"도착 시각에 단속 중: 진입 금지",ztlOff:"도착 시각에는 단속 안 함",ztlUnknown:"시간이 구역마다 달라요: 게이트 표지판 확인",ztlEdge:"구역 경계 근처",ztlVaries:"구역마다 다르고 24시간인 곳도 많아요",daily:"매일",exAug:"8월 제외",monthS:"월",k_dest:"도착",k_leave:"출발",k_stop:"충전",ev_fi:"전기차도 자동 면제가 아니에요. ZTL 안 호텔은 도착·출발 때 번호판을 등록해줄 수 있지만, 에어비앤비는 대부분 못 해요.",ev_rm:"전기차도 2026년 7월부터 유료 허가가 필요해요. 방문객은 호텔 등록 없이는 단속 시간에 못 들어가요.",ev_mi:"Area C는 전기차 무료예요. 다만 독일 번호판은 첫 진입 전에 등록증을 Area C 사무소에 메일로 보내두세요.",ev_bo:"전기차는 번호판을 온라인(BomoB)으로 등록하면 들어갈 수 있어요.",parkNoLimit:"높이 제한 없는 주차장",ztlTips:["게이트 표지판 VARCO ATTIVO = 단속 중, 진입 금지 / VARCO NON ATTIVO = 통과 가능.","구글맵은 ZTL을 피해서 안내하지 않아요. 바깥에 주차하고 걸어가거나, 도착 전에 호텔에 번호판 등록을 부탁하세요.","충전소는 가능하면 ZTL 밖으로 잡아요. 빨간 표시가 뜨면 그 충전소가 구역 안에 있다는 뜻이에요."],tollT:"통행료와 비넷",est:"추정",tollNote:"그 나라 구간을 전부 고속도로로 간다고 보고 계산한 추정치예요. 정확한 금액은 공식 계산기(autostrade.it)로 확인하세요.",toll_it:"거리 비례 요금이에요. 들어갈 때 표를 뽑고, 나갈 때 CARTE(카드) 표시 차선이나 파란 카드 차선에서 내세요. 단말기가 없으면 노란 TELEPASS 전용 차선은 피하세요. Visa·Mastercard 돼요.",toll_at:"디지털 비넷 필수예요 (asfinag.at, 출발 전 구매). 브레너(A13)와 일부 터널은 구간 통행료를 따로 내요.",toll_ch:"비넷 CHF 40 필수 (via.admin.ch 전자 비넷, 번호판 연동).",toll_si:"전자 비넷 필수 (evinjeta.dars.si).",toll_cz:"전자 비넷 필수 (edalnice.cz).",toll_sk:"전자 비넷 필수 (eznamka.sk).",toll_hu:"전자 비넷 필수 (nemzetiutdij.hu).",toll_fr:"구간별 톨게이트에서 카드로 내요.",toll_hr:"구간별 톨게이트에서 카드로 내요.",toll_vig:"비넷이 필요해요.",toll_free:"승용차 고속도로 통행료 없음.",toll_gen:"현지 통행료 규정을 확인하세요.",multi:"여러 날 일정 (숙박지 포함)",addDay:"+ 숙박지 추가",night:"숙박",stay:"숙박지 (도시 또는 호텔 주소)",nextDep:"다음 날 출발 시각",hotelCh:"숙소 충전",hc_auto:"근처 자동 확인",hc_yes:"숙소에 충전기 있음",hc_no:"충전기 없음",day:"",tour:"여러 날 계획",dep_:"출발",arr_:"도착",chNear:"숙소 근처 충전기",noChNear:"1.5km 안에 충전기가 없어요. 도착 잔량을 넉넉히 남기고, 다음 날 아침 가는 길에 충전하도록 계획했어요.",overnightCharge:"숙소에서 밤새 충전: 다음 날 출발",noOvernight:"숙소 충전 없음: 다음 날 출발",tooLong:"하루에 가기엔 길어요 (운전과 충전 약 {h}). 숙박 추천 지점:",addStay:"숙박지로 추가",dayInfeasible:"{d}: ",s_maxday:"하루 최대 운전 (시간)",s_night:"숙소에서 충전 목표 (%)",tipsT:"여러 날 이동 팁",tips:["충전기 있는 숙소를 고르세요 (Booking.com·구글맵 필터 “EV charging”). 매일 아침 거의 가득 찬 상태로 출발해요.","첫날은 고속도로 충전소가 아니라 숙소에서 끝나도록 숙박 도시를 정하세요.","날짜별 출발 시각을 넣으세요. 그 요일과 시간 기준으로 혼잡도를 예측해요.","스키 여행은 루프박스와 추위로 전기를 25~40% 더 써요. 해당 옵션을 체크하면 계획에 반영돼요."],gpsDenied:"위치 권한이 막혀 있어요. 주소창 왼쪽 자물쇠 아이콘에서 이 사이트의 위치를 허용해주세요.",gpsFrame:"미리보기 화면에서는 위치를 못 가져와요. Chrome에서 roamings.github.io/ev-charge-planner 로 열거나 출발 주소를 직접 입력하세요.",gmapBlocked:"여기서는 구글 지도 스크립트가 막혔어요 (미리보기 화면 또는 광고 차단). Chrome에서 열어주세요. 지금은 OpenStreetMap이에요.",srvbusy:"충전소 데이터 서버가 바빠요. 1분 뒤 다시 눌러주세요.",partial:"일부 구간의 충전소를 서버가 바빠서 못 불러왔어요. 빠진 충전소가 있을 수 있으니 잠시 뒤 다시 계획해보세요.",gmapNeed:"지금은 OpenStreetMap이에요. 눌러서 Google API 키를 넣으면 구글 지도로 바뀌어요.",gmapErr:"구글 지도를 불러오지 못했어요 (키 확인). OpenStreetMap으로 보여줘요.",exportT:"계획을 텍스트로 복사"},
 de:{title:"EV Routen-Ladeplaner",subtitle:"Europa · Ladestopps auf deiner Route",settings:"⚙ Einstellungen",settingsW:" Einstellungen",from:"Start",via:"Über (optional, mit ; trennen)",to:"Ziel",soc:"Akku jetzt (%)",dep:"Abfahrt",season:"Bedingungen",style:"Fahrweise",roofbox:"Dachbox montiert",goal:"Optimieren für",g_fast:"Schnellste",g_bal:"Ausgewogen",g_cheap:"Günstigste",plan:"Route planen",settings_t:"Einstellungen",vehicle:"Fahrzeug",v_name:"Modell",v_cap:"Nutzbarer Akku (kWh)",v_cons:"Verbrauch bei 120 km/h, mild (kWh/100 km)",v_dc:"Max. DC-Leistung (kW)",strategy:"Strategie",s_res:"Ankunft am Lader mit ≥ (%)",s_dres:"Ankunft am Ziel mit ≥ (%)",s_max:"Laden bis (%)",s_minkw:"Min. Ladeleistung (kW)",s_corr:"Max. Umweg von der Route (km)",s_wait:"Umplanen bei Wartezeit > (min)",countries:"Länder",addc:"Land hinzufügen (ISO-Code, z. B. hu, sk, es)",prices:"Anbieter & dein Preis (€/kWh)",prices_note:"Standardwerte sind grobe Ad-hoc-Preise. Trag die Preise deiner Tarife ein (BMW Charging, IONITY Plus, Tesla-Mitgliedschaft, EnBW).",op:"Anbieter",pref:"Bevorzugt",addop:"Anbieter hinzufügen (Name)",gkey:"Google-Maps-Platform-API-Schlüssel (Google-Karte, Live-Verfügbarkeit, Verkehr)",gkey_note:"„Maps JavaScript API“, „Places API (New)“ und „Routes API“ aktivieren. Der Schlüssel bleibt nur in diesem Browser.",reset:"Zurücksetzen",save:"Speichern",
 seasons:{summer:"Sommer (>15 °C)",mild:"Mild (5–15 °C)",winter:"Winter (<5 °C)",snow:"Schnee / Skiurlaub (<−5 °C)"},styles:{eco:"Entspannt (≤110 km/h)",norm:"Normal (≤130 km/h)",fast:"Zügig (Autobahn 150+)"},
 geocoding:"Orte werden gesucht…",routing:"Route wird berechnet…",chargers:"Ladesäulen entlang der Route werden geladen…",planning:"Stopps werden optimiert…",live:"Live-Verfügbarkeit wird geprüft (Google)…",
@@ -200,7 +204,7 @@ nav:"Navigation",gmaps:"Google Maps",alts:"Alternativen in der Nähe",use:"Nehme
 start:"Live-Fahrt starten",stop_live:"Live-Fahrt beenden",updsoc:"Akku-% aktualisieren",liveOn:"Live-Fahrt: Prüfung alle 2 Minuten",better:"Bessere Option voraus: ",saves:"spart",switchTo:"Wechseln",
 saved:"Letzte Fahrten",nosaved:"Geplante Fahrten erscheinen hier.",load:"Laden",del:"Löschen",teslaNote:"Supercharger: in der Tesla-App starten („Andere E-Autos laden“).",destination:"Ziel",
 estNote:"Auslastung wird aus Uhrzeit, Wochentag, Saison und Anzahl Ladepunkte geschätzt; mit Google-Schlüssel fließen Live-Zahlen ein, wenn du nah bist. Preise sind deine Schätzwerte.",gpsErr:"Standort nicht verfügbar.",myLoc:"Mein Standort",preferred:"bevorzugt",
-copied:"Kopiert",multi:"Mehrtägige Reise (mit Übernachtung)",addDay:"+ Übernachtung hinzufügen",night:"Nacht",stay:"Übernachtung (Ort oder Hoteladresse)",nextDep:"Abfahrt am nächsten Morgen",hotelCh:"Laden im Hotel",hc_auto:"Automatisch prüfen",hc_yes:"Hotel hat Ladepunkt",hc_no:"Kein Ladepunkt",day:"Tag",tour:"Mehrtagesplan",dep_:"ab",arr_:"an",chNear:"Ladepunkte nahe der Unterkunft",noChNear:"Kein Ladepunkt im Umkreis von 1,5 km. Ankunft mit mehr Reserve, am nächsten Morgen unterwegs laden.",overnightCharge:"Über Nacht laden: nächster Tag startet mit",noOvernight:"Kein Laden über Nacht: nächster Tag startet mit",tooLong:"Langer Tag: ca. {h} Fahren und Laden. Vorschlag für Übernachtung bei",addStay:"Als Übernachtung hinzufügen",dayInfeasible:"{d}: ",s_maxday:"Max. Fahrzeit pro Tag (h)",s_night:"Über Nacht laden bis (%)",tipsT:"Tipps für mehrtägige Reisen",tips:["Hotels mit Ladestation buchen (Filter „E-Auto-Ladestation“ bei Booking.com / Google Maps), dann startest du morgens fast voll.","Übernachtungsort so wählen, dass Tag 1 am Hotel endet, nicht an der Autobahn.","Abfahrtszeit je Tag eintragen: Auslastung wird für Tag und Uhrzeit geschätzt.","Skiurlaub: Dachbox und Kälte brauchen 25–40 % mehr Energie; mit den Optionen ist das eingerechnet."],gpsDenied:"Standortberechtigung blockiert: im Browser (Schloss-Symbol) für diese Seite erlauben.",gpsFrame:"In der Vorschau gibt es keinen Standort. App in Chrome unter roamings.github.io/ev-charge-planner öffnen oder Startadresse eingeben.",gmapBlocked:"Google-Maps-Skript wurde hier blockiert (Vorschau oder Werbeblocker). In Chrome öffnen. OpenStreetMap wird angezeigt.",srvbusy:"Der Ladesäulen-Server ist ausgelastet. Bitte in einer Minute erneut versuchen.",partial:"Einige Abschnitte konnten nicht geladen werden (Server ausgelastet). Evtl. fehlen Ladesäulen; später erneut planen.",gmapNeed:"OpenStreetMap aktiv. Tippen, um einen Google-API-Schlüssel für Google Maps einzutragen.",gmapErr:"Google Maps konnte nicht laden (Schlüssel prüfen). OpenStreetMap wird angezeigt.",exportT:"Plan als Text kopieren"}};
+copied:"Kopiert",s_height:"Fahrzeughöhe (m)",s_boxh:"Höhe mit Dachbox (m)",indoorWarn:"Lader in Tiefgarage/Parkhaus: Durchfahrtshöhe mit Dachbox prüfen",hT:"Dachbox: Fahrzeughöhe {h} m",hBody:"Die meisten Tiefgaragen und Parkhäuser erlauben nur 2,00–2,10 m. Lader mit niedrigerer Höhenbegrenzung werden ausgelassen, Innenlader möglichst vermieden. Schild an der Einfahrt prüfen.",ztlT:"ZTL (verkehrsberuhigte Zone) auf deiner Route",ztlIntro:"Einfahrt in eine aktive ZTL ohne Genehmigung wird per Kamera geahndet (ca. 80–335 € pro Tor). Zeiten unten = deine Ankunft.",ztlOn:"Aktiv bei Ankunft: nicht einfahren",ztlOff:"Bei Ankunft nicht aktiv",ztlUnknown:"Zeiten variieren: Schild am Tor prüfen",ztlEdge:"nahe Zonengrenze",ztlVaries:"Je nach Zone, oft rund um die Uhr",daily:"Täglich",exAug:"außer Aug.",monthS:"",k_dest:"Ankunft",k_leave:"Abfahrt",k_stop:"Ladestopp",ev_fi:"E-Autos sind nicht automatisch befreit. Hotels in der ZTL können das Kennzeichen anmelden; Airbnbs meist nicht.",ev_rm:"E-Autos brauchen ab Juli 2026 eine kostenpflichtige Genehmigung; Besucher ohne Hotelanmeldung nicht zu aktiven Zeiten.",ev_mi:"Area C ist für E-Autos frei, aber mit deutschem Kennzeichen vor der ersten Einfahrt den Fahrzeugschein ans Area-C-Büro mailen.",ev_bo:"E-Autos dürfen nach Online-Registrierung (BomoB) einfahren.",parkNoLimit:"Parkhäuser ohne Höhenbegrenzung",ztlTips:["Schild VARCO ATTIVO = aktiv, nicht einfahren. VARCO NON ATTIVO = Durchfahrt erlaubt.","Google Maps umfährt ZTLs nicht. Außerhalb parken oder das Hotel vorab das Kennzeichen anmelden lassen.","Ladestopps werden möglichst außerhalb der ZTL geplant; rote Markierung = Lader liegt in der Zone."],tollT:"Maut und Vignetten",est:"Schätzung",tollNote:"Schätzung unter der Annahme, dass die ganze Strecke im Land Autobahn ist. Genaue Preise im offiziellen Rechner (autostrade.it).",toll_it:"Streckenmaut: Ticket bei der Einfahrt ziehen, bei der Ausfahrt auf der Spur CARTE (Karte) oder den blauen Kartenspuren zahlen. Gelbe TELEPASS-Spuren ohne Gerät meiden. Visa/Mastercard gehen.",toll_at:"Digitale Vignette Pflicht (asfinag.at, vor der Fahrt kaufen). Brenner A13 und manche Tunnel kosten extra.",toll_ch:"Vignette CHF 40 Pflicht (E-Vignette via.admin.ch, ans Kennzeichen gebunden).",toll_si:"E-Vignette Pflicht (evinjeta.dars.si).",toll_cz:"E-Vignette Pflicht (edalnice.cz).",toll_sk:"E-Vignette Pflicht (eznamka.sk).",toll_hu:"E-Vignette Pflicht (nemzetiutdij.hu).",toll_fr:"Streckenmaut an Mautstellen (Karte).",toll_hr:"Streckenmaut an Mautstellen (Karte).",toll_vig:"Vignette nötig.",toll_free:"Keine Autobahnmaut für Pkw.",toll_gen:"Lokale Mautregeln prüfen.",multi:"Mehrtägige Reise (mit Übernachtung)",addDay:"+ Übernachtung hinzufügen",night:"Nacht",stay:"Übernachtung (Ort oder Hoteladresse)",nextDep:"Abfahrt am nächsten Morgen",hotelCh:"Laden im Hotel",hc_auto:"Automatisch prüfen",hc_yes:"Hotel hat Ladepunkt",hc_no:"Kein Ladepunkt",day:"Tag",tour:"Mehrtagesplan",dep_:"ab",arr_:"an",chNear:"Ladepunkte nahe der Unterkunft",noChNear:"Kein Ladepunkt im Umkreis von 1,5 km. Ankunft mit mehr Reserve, am nächsten Morgen unterwegs laden.",overnightCharge:"Über Nacht laden: nächster Tag startet mit",noOvernight:"Kein Laden über Nacht: nächster Tag startet mit",tooLong:"Langer Tag: ca. {h} Fahren und Laden. Vorschlag für Übernachtung bei",addStay:"Als Übernachtung hinzufügen",dayInfeasible:"{d}: ",s_maxday:"Max. Fahrzeit pro Tag (h)",s_night:"Über Nacht laden bis (%)",tipsT:"Tipps für mehrtägige Reisen",tips:["Hotels mit Ladestation buchen (Filter „E-Auto-Ladestation“ bei Booking.com / Google Maps), dann startest du morgens fast voll.","Übernachtungsort so wählen, dass Tag 1 am Hotel endet, nicht an der Autobahn.","Abfahrtszeit je Tag eintragen: Auslastung wird für Tag und Uhrzeit geschätzt.","Skiurlaub: Dachbox und Kälte brauchen 25–40 % mehr Energie; mit den Optionen ist das eingerechnet."],gpsDenied:"Standortberechtigung blockiert: im Browser (Schloss-Symbol) für diese Seite erlauben.",gpsFrame:"In der Vorschau gibt es keinen Standort. App in Chrome unter roamings.github.io/ev-charge-planner öffnen oder Startadresse eingeben.",gmapBlocked:"Google-Maps-Skript wurde hier blockiert (Vorschau oder Werbeblocker). In Chrome öffnen. OpenStreetMap wird angezeigt.",srvbusy:"Der Ladesäulen-Server ist ausgelastet. Bitte in einer Minute erneut versuchen.",partial:"Einige Abschnitte konnten nicht geladen werden (Server ausgelastet). Evtl. fehlen Ladesäulen; später erneut planen.",gmapNeed:"OpenStreetMap aktiv. Tippen, um einen Google-API-Schlüssel für Google Maps einzutragen.",gmapErr:"Google Maps konnte nicht laden (Schlüssel prüfen). OpenStreetMap wird angezeigt.",exportT:"Plan als Text kopieren"}};
 
 /* ---------- config (extend here) ---------- */
 const COUNTRY_NAMES={de:"DE",at:"AT",it:"IT",ch:"CH",fr:"FR",si:"SI",cz:"CZ",li:"LI",nl:"NL",be:"BE",lu:"LU",pl:"PL",hr:"HR",dk:"DK",hu:"HU",sk:"SK",es:"ES",pt:"PT",se:"SE",no:"NO"};
@@ -227,7 +231,7 @@ const DEFAULT_OPS=[
  {k:"GOFAST",m:"gofast",price:0.69,kw:150,n:6,dc:1},
  {k:"Petrol (SI)",m:"petrol",price:0.59,kw:150,n:4},
  {k:"Other",m:"",price:0.69,kw:50,n:2}];
-const DEFAULTS={vname:"BMW iX1 xDrive30",cap:64.7,cons:19,dc:130,res:15,dres:15,max:80,minkw:50,corr:3,wait:10,maxday:8,nightsoc:90,countries:DEFAULT_COUNTRIES,ops:DEFAULT_OPS,gkey:""};
+const DEFAULTS={vname:"BMW iX1 xDrive30",cap:64.7,cons:19,dc:130,res:15,dres:15,max:80,minkw:50,corr:3,wait:10,maxday:8,nightsoc:90,height:1.62,boxh:2.13,countries:DEFAULT_COUNTRIES,ops:DEFAULT_OPS,gkey:""};
 // iX1 DC charging curve (approx., kW by SoC %)
 const CURVE=[[0,105],[10,125],[20,130],[35,125],[50,105],[60,90],[70,75],[80,55],[90,30],[100,8]];
 const SEASON={summer:1.0,mild:1.08,winter:1.25,snow:1.38};
@@ -283,9 +287,10 @@ async function route(points){
 }
 async function routeGoogle(points){
   const ll=p=>({location:{latLng:{latitude:p.lat,longitude:p.lon}}});
-  const body={origin:ll(points[0]),destination:ll(points[points.length-1]),intermediates:points.slice(1,-1).map(ll),travelMode:"DRIVE",routingPreference:"TRAFFIC_AWARE",departureTime:depTime()>new Date()?depTime().toISOString():undefined};
-  const j=await getJSON("https://routes.googleapis.com/directions/v2:computeRoutes",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":S.gkey,"X-Goog-FieldMask":"routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline"},body:JSON.stringify(body)});
-  const r=j.routes[0];return{line:decodePoly(r.polyline.encodedPolyline),km:r.distanceMeters/1000,min:parseInt(r.duration)/60,src:"Google"};
+  const body={origin:ll(points[0]),destination:ll(points[points.length-1]),intermediates:points.slice(1,-1).map(ll),travelMode:"DRIVE",routingPreference:"TRAFFIC_AWARE",extraComputations:["TOLLS"],routeModifiers:{vehicleInfo:{emissionType:"ELECTRIC"}},departureTime:depTime()>new Date()?depTime().toISOString():undefined};
+  const j=await getJSON("https://routes.googleapis.com/directions/v2:computeRoutes",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":S.gkey,"X-Goog-FieldMask":"routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,routes.travelAdvisory.tollInfo"},body:JSON.stringify(body)});
+  const r=j.routes[0],tp=r.travelAdvisory?.tollInfo?.estimatedPrice?.[0];
+  return{line:decodePoly(r.polyline.encodedPolyline),km:r.distanceMeters/1000,min:parseInt(r.duration)/60,src:"Google",toll:tp?{cur:tp.currencyCode,v:(+tp.units||0)+(tp.nanos||0)/1e9}:null};
 }
 
 /* ---------- route geometry: cumulative km ---------- */
@@ -351,8 +356,11 @@ async function loadStations(pts,onp){
     const tg=s.tags,op=opOf(tg),kw=kwOf(tg,op);if(!isCCS(tg,op)||kw<S.minkw)continue;
     if(tg.access&&/private|no|customers/.test(tg.access)&&!/tesla/i.test(op.k))continue;
     const pr=project(pts,[s.lat,s.lon]);if(pr.off>S.corr+0.5)continue;
+    const mh=parseFloat(String(tg.maxheight||"").replace(",","."));if(mh&&mh<effHeight()+0.03)continue;
+    const indoor=/underground|indoor|multi-storey|roof/.test((tg.location||"")+(tg.parking||""))||tg.covered==="yes";
     const n=parseInt(tg.capacity)||op.n||2;
-    list.push({id,lat:s.lat,lon:s.lon,name:tg.name||tg.brand||tg.operator||op.k,op,kw:Math.min(kw,400),n:clamp(n,1,40),km:pr.km,off:pr.off,tesla:/tesla/i.test(op.k)});
+    const inZ=ZTL_DB.some(z=>hav([s.lat,s.lon],[z.lat,z.lon])<=z.r);
+    list.push({inZ,indoor,maxh:mh||null,id,lat:s.lat,lon:s.lon,name:tg.name||tg.brand||tg.operator||op.k,op,kw:Math.min(kw,400),n:clamp(n,1,40),km:pr.km,off:pr.off,tesla:/tesla/i.test(op.k)});
   }
   // merge duplicates within 120 m (same site mapped twice)
   if(gl)list.unshift(...gl);
@@ -428,7 +436,7 @@ function plan(stations,opts){opts=opts||{};
         chMin=chargeMin(bi.soc,dep,ni.kw);
         w=waitMin(ni,bi.time);wMin=w.w;
         eur=(dep-bi.soc)/100*S.cap*1.08*ni.op.price;
-        extra=4+(ni.op.pref?0:3)+(w.w>S.wait?w.w:0); // overhead + preference + avoid long waits
+        extra=4+(ni.op.pref?0:3)+(w.w>S.wait?w.w:0)+(ni.indoor&&effHeight()>2?20:0)+(ni.inZ?30:0); // overhead + preference + avoid long waits
       }else if(ni.type!=="start"){continue} // passing a station without charging = edge from earlier node
       const detMin=((ni.off||0)+(nj.off||0))*1.3/0.8; // ~48 km/h off-route
       const driveMin=(nj.km-ni.km)/speed+detMin;
@@ -579,6 +587,87 @@ async function suggestStay(){
   $("btnStay").onclick=()=>{$("days").innerHTML="";sug.forEach(x=>addDayRow(x));setMulti(true);window.scrollTo({top:0,behavior:"smooth"})};
 }
 
+/* ---------- Italy ZTL, vehicle height, tolls ---------- */
+// rules: d = weekdays (0=Sun..6=Sat), f/t = "HH:MM" (t<f means past midnight), m = months 1-12 (optional)
+const ZTL_DB=[
+ {city:"Firenze",lat:43.7712,lon:11.2546,r:1.5,rules:[{d:[1,2,3,4,5],f:"07:30",t:"20:00"},{d:[6],f:"07:30",t:"16:00"},{d:[4,5,6],f:"23:00",t:"03:00",m:[4,5,6,7,8,9,10]}],ev:"ev_fi",park:["Parcheggio Binario 16 Firenze","Parcheggio Oltrarno Calza Firenze"]},
+ {city:"Roma (Centro Storico)",lat:41.8986,lon:12.4769,r:1.4,rules:[{d:[1,2,3,4,5],f:"06:30",t:"18:00"},{d:[6],f:"14:00",t:"18:00"},{d:[5,6],f:"23:00",t:"03:00",m:[1,2,3,4,5,6,7,9,10,11,12]}],ev:"ev_rm"},
+ {city:"Roma (Trastevere)",lat:41.8885,lon:12.4700,r:0.6,rules:[{d:[1,2,3,4,5,6],f:"06:30",t:"10:00"},{d:[5,6],f:"21:30",t:"03:00"}],ev:"ev_rm"},
+ {city:"Milano (Area C)",lat:45.4642,lon:9.1900,r:1.5,rules:[{d:[1,2,3,4,5],f:"07:30",t:"19:30"}],ev:"ev_mi"},
+ {city:"Bologna",lat:44.4939,lon:11.3426,r:1.2,rules:[{d:[0,1,2,3,4,5,6],f:"07:00",t:"20:00"}],ev:"ev_bo"},
+ {city:"Siena",lat:43.3186,lon:11.3307,r:0.9,rules:null},
+ {city:"Pisa",lat:43.7190,lon:10.4010,r:0.8,rules:null},
+ {city:"Verona",lat:45.4410,lon:10.9930,r:0.8,rules:null},
+ {city:"San Gimignano",lat:43.4677,lon:11.0430,r:0.4,rules:null},
+ {city:"Lucca",lat:43.8430,lon:10.5050,r:0.7,rules:null}];
+const hm=s=>{const[a,b]=s.split(":").map(Number);return a*60+b};
+function ztlActive(z,when){
+  if(!z.rules)return null;const day=when.getDay(),mins=when.getHours()*60+when.getMinutes(),mo=when.getMonth()+1;
+  for(const r of z.rules){if(r.m&&!r.m.includes(mo))continue;const f=hm(r.f),tt=hm(r.t);
+    if(tt>f){if(r.d.includes(day)&&mins>=f&&mins<tt)return true}
+    else{if(r.d.includes(day)&&mins>=f)return true;if(r.d.includes((day+6)%7)&&mins<tt)return true}}
+  return false;
+}
+function ztlHours(z){
+  if(!z.rules)return t("ztlVaries");
+  const dn=lang==="ko"?["일","월","화","수","목","금","토"]:lang==="de"?["So","Mo","Di","Mi","Do","Fr","Sa"]:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  return z.rules.map(r=>{const d=r.d.length===7?t("daily"):r.d.length>1&&r.d[r.d.length-1]-r.d[0]===r.d.length-1?`${dn[r.d[0]]}–${dn[r.d[r.d.length-1]]}`:r.d.map(x=>dn[x]).join("/");
+    return`${d} ${r.f}–${r.t}${r.m&&r.m.length<12?` (${r.m.length===11?t("exAug"):`${r.m[0]}–${r.m[r.m.length-1]}${t("monthS")}`})`:""}`}).join(" · ");
+}
+function ztlCheck(){
+  const out=[],legs=tour?tour.legs:[trip];
+  legs.forEach((l,li)=>{if(!l||!l.plan)return;const lbl=tour?dayLbl(li+1)+" · ":"";
+    const pts=[{name:l.to,lat:l.pts[l.pts.length-1].lat,lon:l.pts[l.pts.length-1].lon,when:l.plan.arrive,kind:"dest"}];
+    if(l.night&&l.night.dep)pts.push({name:l.to,lat:l.pts[l.pts.length-1].lat,lon:l.pts[l.pts.length-1].lon,when:new Date(l.night.dep),kind:"leave"});
+    l.plan.stops.forEach(s=>pts.push({name:s.st.name,lat:s.st.lat,lon:s.st.lon,when:s.eta,kind:"stop"}));
+    for(const p of pts)for(const z of ZTL_DB){const d=hav([p.lat,p.lon],[z.lat,z.lon]);if(d<=z.r+0.3)out.push({z,p,lbl,edge:d>z.r,act:ztlActive(z,p.when)})}
+  });
+  return out;
+}
+function ztlCard(){
+  const hits=ztlCheck();if(!hits.length)return"";
+  let h=`<div class="card" style="border-color:var(--red)"><b>🚫 ${esc(t("ztlT"))}</b><p class="muted" style="margin:4px 0">${esc(t("ztlIntro"))}</p>`;
+  const seen=new Set();
+  for(const x of hits){
+    const st=x.act===true?`<span class="tag risk-high">${esc(t("ztlOn"))}</span>`:x.act===false?`<span class="tag risk-low">${esc(t("ztlOff"))}</span>`:`<span class="tag risk-med">${esc(t("ztlUnknown"))}</span>`;
+    h+=`<div class="altrow"><div><b>${esc(x.z.city)}</b> · ${esc(x.lbl)}${esc(t("k_"+x.p.kind))}: ${esc(x.p.name)} · ${hhmm(x.p.when)}${x.edge?` · ${esc(t("ztlEdge"))}`:""}<div class="tags">${st}<span class="tag">${esc(ztlHours(x.z))}</span></div></div></div>`;
+    if(!seen.has(x.z.city)){seen.add(x.z.city);
+      if(x.z.ev)h+=`<div class="muted">⚡ ${esc(t(x.z.ev))}</div>`;
+      if(x.z.park&&effHeight()>2.0)h+=`<div class="muted">🅿️ ${esc(t("parkNoLimit"))}: ${x.z.park.map(n=>`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n)}" target="_blank" rel="noopener">${esc(n.replace(/ Firenze$/,""))}</a>`).join(", ")}</div>`;}
+  }
+  h+=`<ul class="muted" style="margin:6px 0 0;padding-left:18px">${t("ztlTips").map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  return h;
+}
+function effHeight(){return $("roofbox")&&$("roofbox").checked?(S.boxh??2.13):(S.height??1.62)}
+function heightCard(){
+  if(!$("roofbox").checked)return"";
+  return`<div class="card"><b>📏 ${esc(t("hT").replace("{h}",effHeight().toFixed(2)))}</b><p class="muted" style="margin:4px 0">${esc(t("hBody"))}</p></div>`;
+}
+/* tolls & vignettes by country */
+const TOLL_INFO={it:{rate:0.075},fr:{rate:0.10},hr:{rate:0.07},es:{rate:0.09},pt:{rate:0.09},pl:{rate:0.03},at:{vig:1},ch:{vig:1},si:{vig:1},cz:{vig:1},sk:{vig:1},hu:{vig:1},de:{free:1},nl:{free:1},be:{free:1},lu:{free:1},dk:{free:1},li:{free:1}};
+function tollCountries(l){if(!l._cp)l._cp=tollCountries0(l);return l._cp}
+async function tollCountries0(l){
+  const step=Math.max(60,l.route.km/10),samples=[];for(let k=step/2;k<l.route.km;k+=step){const q=l.line.find(x=>x.km>=k);if(q)samples.push(q)}
+  const res=[];
+  for(const q of samples){try{const j=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&lat=${q.p[0]}&lon=${q.p[1]}`);res.push((j.address&&j.address.country_code)||"?")}catch(e){res.push("?")}await new Promise(r=>setTimeout(r,1100))}
+  const km={};res.forEach(c=>km[c]=(km[c]||0)+step);
+  l.countries=Object.entries(km).filter(([c])=>c!=="?").map(([c,k])=>({c,km:Math.min(k,l.route.km)}));
+  return l.countries;
+}
+async function renderTolls(){
+  const legs=tour?tour.legs:[trip];const agg={};let gToll=null;
+  for(const l of legs){if(!l||!l.line)continue;for(const x of await tollCountries(l))agg[x.c]=(agg[x.c]||0)+x.km;
+    if(l.route.toll){gToll=gToll||{cur:l.route.toll.cur,v:0};gToll.v+=l.route.toll.v}}
+  const el=$("tolls");if(!el)return;const cs=Object.keys(agg);if(!cs.length){el.innerHTML="";return}
+  let h=`<div class="card"><b>🛣 ${esc(t("tollT"))}</b>`;
+  if(gToll)h+=`<div class="tags"><span class="tag live">Google: ${esc(gToll.cur)} ${gToll.v.toFixed(2)}</span></div>`;
+  for(const c of cs){const i=TOLL_INFO[c]||{},k=Math.round(agg[c]);
+    const est=i.rate?` · ≈ €${(k*i.rate).toFixed(0)} (${esc(t("est"))})`:"";
+    h+=`<div class="altrow"><div><b>${esc(c.toUpperCase())}</b> · ${k} km${est}<br><span class="muted">${esc(t("toll_"+c)!=="toll_"+c?t("toll_"+c):i.vig?t("toll_vig"):i.free?t("toll_free"):t("toll_gen"))}</span></div></div>`}
+  h+=`<p class="muted" style="margin:6px 0 0">${esc(t("tollNote"))}</p></div>`;
+  el.innerHTML=h;
+}
+
 /* ---------- rendering ---------- */
 function gmapsDir(lat,lon){return`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving`}
 function tripLink(){
@@ -590,7 +679,7 @@ function riskTag(w){const r=riskOf(w.w);return`<span class="tag risk-${r}">${esc
 function renderPlan(){
   const p=trip.plan,r=trip.route,el=$("result");if(!p){el.innerHTML="";return}
   const driveMin=r.min*(1-trip.planFromKm/r.km);
-  let h=tourCard()+`<div class="card"><div class="muted">${tour?esc(dayLbl(tour.active+1))+" · ":""}${esc(trip.from)} → ${esc(trip.to)} · ${esc(r.src)}</div>
+  let h=tourCard()+ztlCard()+heightCard()+`<div class="card"><div class="muted">${tour?esc(dayLbl(tour.active+1))+" · ":""}${esc(trip.from)} → ${esc(trip.to)} · ${esc(r.src)}</div>
   <div class="sum"><div><b>${Math.round(r.km)} km</b><span>${esc(t("dist"))}</span></div><div><b>${hhmm(p.arrive)}</b><span>${esc(t("arrive"))}</span></div><div><b>${Math.round(p.arrSoc)}%</b><span>${esc(t("arrsoc"))}</span></div>
   <div><b>${fmtDur(driveMin)}</b><span>${esc(t("drive"))}</span></div><div><b>${fmtDur(p.chargeT)}</b><span>${esc(t("charge"))} · ${p.stops.length} ${esc(t("stops"))}</span></div><div><b>€${p.eurT.toFixed(0)}</b><span>${esc(t("cost"))}${p.waitT>=1?` · ${esc(t("wait"))} ${Math.round(p.waitT)}′`:""}</span></div></div>
   <div class="acts" style="margin-top:10px"><a href="${tripLink()}" target="_blank" rel="noopener">🗺 ${esc(t("tripAll"))}</a></div>
@@ -603,7 +692,7 @@ function renderPlan(){
     h+=`<div class="stop"><h3><span class="num">${k+1}</span>${esc(st.name)}</h3>
     <div class="muted">${esc(st.op.k)}${st.op.pref?` · ★ ${esc(t("preferred"))}`:""} · ${Math.round(st.km)} ${esc(t("kmfrom"))}${st.off>0.3?` · ${esc(t("detour"))} ${st.off.toFixed(1)} km`:""}</div>
     <div class="tags"><span class="tag">${esc(t("eta"))} ${hhmm(s.eta)}</span><span class="tag">${Math.round(s.arrSoc)}% → ${Math.round(s.depSoc)}% · ${Math.round(s.chMin)} ${esc(t("min"))}</span><span class="tag">${Math.round(st.kw)} kW · ${st.n} ${esc(t("stalls"))}</span><span class="tag">≈ €${s.eur.toFixed(2)}</span>${riskTag(s.w)}${live}</div>
-    ${st.tesla?`<div class="muted">${esc(t("teslaNote"))}</div>`:""}
+    ${st.tesla?`<div class="muted">${esc(t("teslaNote"))}</div>`:""}${st.indoor&&effHeight()>2?`<div class="muted" style="color:var(--red)">⚠ ${esc(t("indoorWarn"))}${st.maxh?` (max ${st.maxh} m)`:""}</div>`:""}
     <div class="acts"><a href="${gmapsDir(st.lat,st.lon)}" target="_blank" rel="noopener">➤ ${esc(t("nav"))}</a>${st.gmaps?`<a class="alt" href="${esc(st.gmaps)}" target="_blank" rel="noopener">${esc(t("gmaps"))}</a>`:""}</div>
     ${s.alts.length?`<details class="alts"><summary>${esc(t("alts"))} (${s.alts.length})</summary>${s.alts.map(a=>`<div class="altrow"><div><b>${esc(a.st.name)}</b><br><span class="muted">${esc(a.st.op.k)} · ${Math.round(a.st.kw)} kW · ${Math.round(a.st.km)} km · ${esc(t("eta"))} ${hhmm(a.eta)} · ${Math.round(a.arr)}%</span><div class="tags">${riskTag(a.w)}${a.st.live?`<span class="tag live">${a.st.live.free}/${a.st.live.total}</span>`:""}</div></div><div class="acts"><a class="alt" href="${gmapsDir(a.st.lat,a.st.lon)}" target="_blank" rel="noopener">➤</a><button class="sm" data-use="${esc(a.st.id)}" data-k="${k}">${esc(t("use"))}</button></div></div>`).join("")}</details>`:""}
     </div>`;
@@ -611,7 +700,7 @@ function renderPlan(){
   const d=trip.pts[trip.pts.length-1];
   h+=`<div class="stop end"><h3><span class="num" style="background:var(--amb);color:#000">◎</span>${esc(t("destination"))}: ${esc(trip.to)}</h3><div class="tags"><span class="tag">${esc(t("eta"))} ${hhmm(p.arrive)}</span><span class="tag">${Math.round(p.arrSoc)}%</span></div><div class="acts"><a href="${gmapsDir(d.lat,d.lon)}" target="_blank" rel="noopener">➤ ${esc(t("nav"))}</a></div></div>`;
   h+=`<p class="muted">${esc(t("estNote"))}</p></div>`;
-  el.innerHTML=h;
+  el.innerHTML=h+`<div id="tolls"></div>`;renderTolls().catch(e=>console.warn("tolls",e));
 }
 function drawMap(fit){try{if(gmap)drawGoogle(fit);else drawMap0(fit)}catch(e){console.warn("map",e)}}
 let gmap=null,gobjs=[],giw=null;
@@ -694,14 +783,14 @@ function renderSaved(){const l=LS("trips")||[];$("saved").innerHTML=`<b>${esc(t(
 
 /* ---------- settings ---------- */
 function openSettings(){
-  $("s_vname").value=S.vname;$("s_cap").value=S.cap;$("s_cons").value=S.cons;$("s_dc").value=S.dc;$("s_res").value=S.res;$("s_dres").value=S.dres;$("s_max").value=S.max;$("s_minkw").value=S.minkw;$("s_corr").value=S.corr;$("s_wait").value=S.wait;$("s_maxday").value=S.maxday??8;$("s_nightsoc").value=S.nightsoc??90;$("s_gkey").value=S.gkey;
+  $("s_vname").value=S.vname;$("s_cap").value=S.cap;$("s_cons").value=S.cons;$("s_dc").value=S.dc;$("s_res").value=S.res;$("s_dres").value=S.dres;$("s_max").value=S.max;$("s_minkw").value=S.minkw;$("s_corr").value=S.corr;$("s_wait").value=S.wait;$("s_maxday").value=S.maxday??8;$("s_nightsoc").value=S.nightsoc??90;$("s_height").value=S.height??1.62;$("s_boxh").value=S.boxh??2.13;$("s_gkey").value=S.gkey;
   renderCountries();renderOps();$("dlg").showModal();
 }
 let tmpC,tmpO;
 function renderCountries(){tmpC=tmpC||[...S.countries];const all=[...new Set([...Object.keys(COUNTRY_NAMES),...tmpC])];$("s_countries").innerHTML=all.map(c=>`<label class="tag" style="margin:0;cursor:pointer"><input type="checkbox" data-c="${esc(c)}" ${tmpC.includes(c)?"checked":""} style="width:auto;min-height:0"> ${esc((COUNTRY_NAMES[c]||c).toUpperCase())}</label>`).join("")}
 function renderOps(){tmpO=tmpO||S.ops.map(o=>({...o}));$("s_ops").innerHTML=tmpO.map((o,i)=>`<tr><td>${esc(o.k)}</td><td><input type="number" step="0.01" data-op="${i}" value="${o.price}"></td><td><input type="checkbox" data-pref="${i}" ${o.pref?"checked":""} style="width:auto;min-height:0"></td></tr>`).join("")}
 function saveSettings(){
-  const n=id=>+$(id).value;S={...S,vname:$("s_vname").value,cap:n("s_cap"),cons:n("s_cons"),dc:n("s_dc"),res:n("s_res"),dres:n("s_dres"),max:n("s_max"),minkw:n("s_minkw"),corr:n("s_corr"),wait:n("s_wait"),maxday:n("s_maxday")||8,nightsoc:n("s_nightsoc")||90,gkey:$("s_gkey").value.trim()};
+  const n=id=>+$(id).value;S={...S,vname:$("s_vname").value,cap:n("s_cap"),cons:n("s_cons"),dc:n("s_dc"),res:n("s_res"),dres:n("s_dres"),max:n("s_max"),minkw:n("s_minkw"),corr:n("s_corr"),wait:n("s_wait"),maxday:n("s_maxday")||8,nightsoc:n("s_nightsoc")||90,height:n("s_height")||1.62,boxh:n("s_boxh")||2.13,gkey:$("s_gkey").value.trim()};
   document.querySelectorAll("[data-c]").forEach(c=>{const k=c.dataset.c;if(c.checked&&!tmpC.includes(k))tmpC.push(k);if(!c.checked)tmpC=tmpC.filter(x=>x!==k)});
   document.querySelectorAll("[data-op]").forEach(i=>tmpO[+i.dataset.op].price=+i.value);document.querySelectorAll("[data-pref]").forEach(i=>tmpO[+i.dataset.pref].pref=i.checked);
   const keyChanged=S.gkey!==(LS("settings")||{}).gkey&&!!(S.gkey||(LS("settings")||{}).gkey);
