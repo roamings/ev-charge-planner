@@ -731,6 +731,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;borde
 .dot{width:10px;height:10px;border-radius:50%;background:#6b7c76;border:1px solid #fff}
 .dot.fast{background:#2f8f6a}
 .leaflet-control-attribution{font-size:10px!important;line-height:1.3}
+#mapnote{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:900;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;min-height:34px;box-shadow:0 2px 8px #0003;max-width:90%}
 .livebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
@@ -769,7 +770,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;borde
   <div id="result"></div>
   <div class="card" id="saved"></div>
 </section>
-<section id="mapwrap"><div id="map"></div></section>
+<section id="mapwrap"><div id="map"></div><button type="button" id="mapnote" hidden></button></section>
 </main>
 
 <dialog id="dlg"><div class="in">
@@ -820,7 +821,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;borde
 {
 /* ---------- i18n ---------- */
 const T={
-en:{title:"EV Route Charge Planner",subtitle:"Europe · charge stops on your route",settings:"⚙ Settings",settingsW:" Settings",from:"From",via:"Via (optional, separate with ;)",to:"Destination",soc:"Battery now (%)",dep:"Departure",season:"Conditions",style:"Driving",roofbox:"Roof box mounted",goal:"Optimise for",g_fast:"Fastest",g_bal:"Balanced",g_cheap:"Cheapest",plan:"Plan route",settings_t:"Settings",vehicle:"Vehicle",v_name:"Model",v_cap:"Usable battery (kWh)",v_cons:"Consumption @120 km/h, mild (kWh/100km)",v_dc:"Max DC power (kW)",strategy:"Strategy",s_res:"Arrive at charger with ≥ (%)",s_dres:"Arrive at destination with ≥ (%)",s_max:"Charge up to (%)",s_minkw:"Min charger power (kW)",s_corr:"Max detour from route (km)",s_wait:"Re-route if wait > (min)",countries:"Countries",addc:"Add country (ISO code, e.g. hu, sk, es)",prices:"Operators & your price (€/kWh)",prices_note:"Defaults are rough ad-hoc prices. Enter the prices of your own tariffs (BMW Charging, IONITY Plus, Tesla membership, EnBW).",op:"Operator",pref:"Prefer",addop:"Add operator (name)",gkey:"Google Maps Platform API key (optional: live charger availability + traffic)",gkey_note:"Needs “Places API (New)” and “Routes API” enabled. The key stays in this browser only.",reset:"Reset",save:"Save",
+en:{title:"EV Route Charge Planner",subtitle:"Europe · charge stops on your route",settings:"⚙ Settings",settingsW:" Settings",from:"From",via:"Via (optional, separate with ;)",to:"Destination",soc:"Battery now (%)",dep:"Departure",season:"Conditions",style:"Driving",roofbox:"Roof box mounted",goal:"Optimise for",g_fast:"Fastest",g_bal:"Balanced",g_cheap:"Cheapest",plan:"Plan route",settings_t:"Settings",vehicle:"Vehicle",v_name:"Model",v_cap:"Usable battery (kWh)",v_cons:"Consumption @120 km/h, mild (kWh/100km)",v_dc:"Max DC power (kW)",strategy:"Strategy",s_res:"Arrive at charger with ≥ (%)",s_dres:"Arrive at destination with ≥ (%)",s_max:"Charge up to (%)",s_minkw:"Min charger power (kW)",s_corr:"Max detour from route (km)",s_wait:"Re-route if wait > (min)",countries:"Countries",addc:"Add country (ISO code, e.g. hu, sk, es)",prices:"Operators & your price (€/kWh)",prices_note:"Defaults are rough ad-hoc prices. Enter the prices of your own tariffs (BMW Charging, IONITY Plus, Tesla membership, EnBW).",op:"Operator",pref:"Prefer",addop:"Add operator (name)",gkey:"Google Maps Platform API key (Google map, live charger availability, traffic)",gkey_note:"Enable “Maps JavaScript API”, “Places API (New)” and “Routes API”. The key stays in this browser only.",reset:"Reset",save:"Save",
 seasons:{summer:"Summer (>15°C)",mild:"Mild (5–15°C)",winter:"Winter (<5°C)",snow:"Snow / ski trip (<−5°C)"},styles:{eco:"Relaxed (≤110 km/h)",norm:"Normal (≤130 km/h)",fast:"Fast (Autobahn 150+)"},
 geocoding:"Finding places…",routing:"Calculating route…",chargers:"Loading chargers along the route…",planning:"Optimising stops…",live:"Checking live availability (Google)…",
 noplace:"Place not found: ",noroute:"No route found.",nostations:"No suitable fast chargers found along the route. Lower the minimum power or widen the detour.",infeasible:"No feasible plan with these settings. Try charging up to a higher %, a lower reserve, or a wider detour.",neterr:"Network error: ",
@@ -831,8 +832,8 @@ nav:"Navigate",gmaps:"Google Maps",alts:"Alternatives nearby",use:"Use",tripAll:
 start:"Start live trip",stop_live:"Stop live trip",updsoc:"Update battery %",liveOn:"Live trip: re-checking every 2 minutes",better:"Better option ahead: ",saves:"saves",switchTo:"Switch",
 saved:"Recent trips",nosaved:"Your planned trips appear here.",load:"Load",del:"Delete",teslaNote:"Supercharger: start in the Tesla app (“Charge your other EV”).",destination:"Destination",
 estNote:"Crowding is predicted from time of day, weekday, season and number of stalls; with a Google key, live counts are blended in when you're close. Prices are your estimates.",gpsErr:"Location not available.",myLoc:"My location",preferred:"preferred",
-copied:"Copied",exportT:"Copy plan as text"},
-ko:{title:"EV 경로 충전 플래너",subtitle:"유럽 · 경로상 충전소 추천",settings:"⚙ 설정",settingsW:" 설정",from:"출발지",via:"경유지 (선택, ; 로 구분)",to:"목적지",soc:"현재 배터리 (%)",dep:"출발 시각",season:"날씨/계절",style:"운전 스타일",roofbox:"루프박스 장착",goal:"최적화 기준",g_fast:"최단 시간",g_bal:"균형",g_cheap:"최저 비용",plan:"경로 계획하기",settings_t:"설정",vehicle:"차량",v_name:"모델",v_cap:"사용 가능 배터리 (kWh)",v_cons:"120km/h 온화한 날 소비 (kWh/100km)",v_dc:"최대 DC 충전 (kW)",strategy:"충전 전략",s_res:"충전소 도착 시 최소 (%)",s_dres:"목적지 도착 시 최소 (%)",s_max:"최대 충전 (%)",s_minkw:"최소 충전기 출력 (kW)",s_corr:"경로에서 최대 우회 (km)",s_wait:"대기 예상이 이보다 길면 우회 (분)",countries:"국가",addc:"국가 추가 (ISO 코드, 예: hu, sk, es)",prices:"충전 사업자와 내 요금 (€/kWh)",prices_note:"기본값은 대략적인 비회원 가격이에요. BMW Charging, IONITY Plus, Tesla 멤버십, EnBW 등 실제 가입한 요금으로 바꿔주세요.",op:"사업자",pref:"선호",addop:"사업자 추가 (이름)",gkey:"Google Maps Platform API 키 (선택: 실시간 빈 충전기 + 교통 반영)",gkey_note:"“Places API (New)”와 “Routes API”를 켜야 해요. 키는 이 브라우저에만 저장돼요.",reset:"초기화",save:"저장",
+copied:"Copied",gmapNeed:"Showing OpenStreetMap. Tap to add a Google API key for Google Maps.",gmapErr:"Google Maps could not load (check the key). Showing OpenStreetMap.",exportT:"Copy plan as text"},
+ko:{title:"EV 경로 충전 플래너",subtitle:"유럽 · 경로상 충전소 추천",settings:"⚙ 설정",settingsW:" 설정",from:"출발지",via:"경유지 (선택, ; 로 구분)",to:"목적지",soc:"현재 배터리 (%)",dep:"출발 시각",season:"날씨/계절",style:"운전 스타일",roofbox:"루프박스 장착",goal:"최적화 기준",g_fast:"최단 시간",g_bal:"균형",g_cheap:"최저 비용",plan:"경로 계획하기",settings_t:"설정",vehicle:"차량",v_name:"모델",v_cap:"사용 가능 배터리 (kWh)",v_cons:"120km/h 온화한 날 소비 (kWh/100km)",v_dc:"최대 DC 충전 (kW)",strategy:"충전 전략",s_res:"충전소 도착 시 최소 (%)",s_dres:"목적지 도착 시 최소 (%)",s_max:"최대 충전 (%)",s_minkw:"최소 충전기 출력 (kW)",s_corr:"경로에서 최대 우회 (km)",s_wait:"대기 예상이 이보다 길면 우회 (분)",countries:"국가",addc:"국가 추가 (ISO 코드, 예: hu, sk, es)",prices:"충전 사업자와 내 요금 (€/kWh)",prices_note:"기본값은 대략적인 비회원 가격이에요. BMW Charging, IONITY Plus, Tesla 멤버십, EnBW 등 실제 가입한 요금으로 바꿔주세요.",op:"사업자",pref:"선호",addop:"사업자 추가 (이름)",gkey:"Google Maps Platform API 키 (구글 지도, 실시간 빈 충전기, 교통 반영)",gkey_note:"“Maps JavaScript API”, “Places API (New)”, “Routes API”를 켜야 해요. 키는 이 브라우저에만 저장돼요.",reset:"초기화",save:"저장",
 seasons:{summer:"여름 (15°C 이상)",mild:"선선함 (5–15°C)",winter:"겨울 (5°C 미만)",snow:"한겨울/스키 (−5°C 미만)"},styles:{eco:"여유 (110km/h 이하)",norm:"보통 (130km/h 이하)",fast:"빠르게 (아우토반 150+)"},
 geocoding:"장소 찾는 중…",routing:"경로 계산 중…",chargers:"경로 주변 충전소 불러오는 중…",planning:"충전 계획 최적화 중…",live:"실시간 빈 충전기 확인 중 (Google)…",
 noplace:"장소를 찾지 못했어요: ",noroute:"경로를 찾지 못했어요.",nostations:"경로 주변에 맞는 급속 충전소가 없어요. 최소 출력을 낮추거나 우회 거리를 늘려보세요.",infeasible:"이 설정으로는 가능한 계획이 없어요. 최대 충전 %를 올리거나, 최소 잔량을 낮추거나, 우회 거리를 늘려보세요.",neterr:"네트워크 오류: ",
@@ -843,8 +844,8 @@ nav:"길안내",gmaps:"구글맵",alts:"근처 대안 충전소",use:"이곳으�
 start:"실시간 주행 시작",stop_live:"실시간 주행 끝내기",updsoc:"배터리 % 업데이트",liveOn:"실시간 주행 중: 2분마다 다시 확인",better:"더 나은 충전소가 있어요: ",saves:"절약",switchTo:"바꾸기",
 saved:"최근 경로",nosaved:"계획한 경로가 여기에 저장돼요.",load:"불러오기",del:"삭제",teslaNote:"슈퍼차저: Tesla 앱(“Charge Your Other EV”)에서 충전 시작.",destination:"목적지",
 estNote:"혼잡도는 시간대, 요일, 계절, 충전기 수로 예측해요. Google 키가 있으면 가까워졌을 때 실시간 빈 자리 수를 반영해요. 가격은 설정에 넣은 값 기준 추정이에요.",gpsErr:"현재 위치를 가져올 수 없어요.",myLoc:"현재 위치",preferred:"선호",
-copied:"복사됨",exportT:"계획을 텍스트로 복사"},
-de:{title:"EV Routen-Ladeplaner",subtitle:"Europa · Ladestopps auf deiner Route",settings:"⚙ Einstellungen",settingsW:" Einstellungen",from:"Start",via:"Über (optional, mit ; trennen)",to:"Ziel",soc:"Akku jetzt (%)",dep:"Abfahrt",season:"Bedingungen",style:"Fahrweise",roofbox:"Dachbox montiert",goal:"Optimieren für",g_fast:"Schnellste",g_bal:"Ausgewogen",g_cheap:"Günstigste",plan:"Route planen",settings_t:"Einstellungen",vehicle:"Fahrzeug",v_name:"Modell",v_cap:"Nutzbarer Akku (kWh)",v_cons:"Verbrauch bei 120 km/h, mild (kWh/100 km)",v_dc:"Max. DC-Leistung (kW)",strategy:"Strategie",s_res:"Ankunft am Lader mit ≥ (%)",s_dres:"Ankunft am Ziel mit ≥ (%)",s_max:"Laden bis (%)",s_minkw:"Min. Ladeleistung (kW)",s_corr:"Max. Umweg von der Route (km)",s_wait:"Umplanen bei Wartezeit > (min)",countries:"Länder",addc:"Land hinzufügen (ISO-Code, z. B. hu, sk, es)",prices:"Anbieter & dein Preis (€/kWh)",prices_note:"Standardwerte sind grobe Ad-hoc-Preise. Trag die Preise deiner Tarife ein (BMW Charging, IONITY Plus, Tesla-Mitgliedschaft, EnBW).",op:"Anbieter",pref:"Bevorzugt",addop:"Anbieter hinzufügen (Name)",gkey:"Google-Maps-Platform-API-Schlüssel (optional: Live-Verfügbarkeit + Verkehr)",gkey_note:"„Places API (New)“ und „Routes API“ aktivieren. Der Schlüssel bleibt nur in diesem Browser.",reset:"Zurücksetzen",save:"Speichern",
+copied:"복사됨",gmapNeed:"지금은 OpenStreetMap이에요. 눌러서 Google API 키를 넣으면 구글 지도로 바뀌어요.",gmapErr:"구글 지도를 불러오지 못했어요 (키 확인). OpenStreetMap으로 보여줘요.",exportT:"계획을 텍스트로 복사"},
+de:{title:"EV Routen-Ladeplaner",subtitle:"Europa · Ladestopps auf deiner Route",settings:"⚙ Einstellungen",settingsW:" Einstellungen",from:"Start",via:"Über (optional, mit ; trennen)",to:"Ziel",soc:"Akku jetzt (%)",dep:"Abfahrt",season:"Bedingungen",style:"Fahrweise",roofbox:"Dachbox montiert",goal:"Optimieren für",g_fast:"Schnellste",g_bal:"Ausgewogen",g_cheap:"Günstigste",plan:"Route planen",settings_t:"Einstellungen",vehicle:"Fahrzeug",v_name:"Modell",v_cap:"Nutzbarer Akku (kWh)",v_cons:"Verbrauch bei 120 km/h, mild (kWh/100 km)",v_dc:"Max. DC-Leistung (kW)",strategy:"Strategie",s_res:"Ankunft am Lader mit ≥ (%)",s_dres:"Ankunft am Ziel mit ≥ (%)",s_max:"Laden bis (%)",s_minkw:"Min. Ladeleistung (kW)",s_corr:"Max. Umweg von der Route (km)",s_wait:"Umplanen bei Wartezeit > (min)",countries:"Länder",addc:"Land hinzufügen (ISO-Code, z. B. hu, sk, es)",prices:"Anbieter & dein Preis (€/kWh)",prices_note:"Standardwerte sind grobe Ad-hoc-Preise. Trag die Preise deiner Tarife ein (BMW Charging, IONITY Plus, Tesla-Mitgliedschaft, EnBW).",op:"Anbieter",pref:"Bevorzugt",addop:"Anbieter hinzufügen (Name)",gkey:"Google-Maps-Platform-API-Schlüssel (Google-Karte, Live-Verfügbarkeit, Verkehr)",gkey_note:"„Maps JavaScript API“, „Places API (New)“ und „Routes API“ aktivieren. Der Schlüssel bleibt nur in diesem Browser.",reset:"Zurücksetzen",save:"Speichern",
 seasons:{summer:"Sommer (>15 °C)",mild:"Mild (5–15 °C)",winter:"Winter (<5 °C)",snow:"Schnee / Skiurlaub (<−5 °C)"},styles:{eco:"Entspannt (≤110 km/h)",norm:"Normal (≤130 km/h)",fast:"Zügig (Autobahn 150+)"},
 geocoding:"Orte werden gesucht…",routing:"Route wird berechnet…",chargers:"Ladesäulen entlang der Route werden geladen…",planning:"Stopps werden optimiert…",live:"Live-Verfügbarkeit wird geprüft (Google)…",
 noplace:"Ort nicht gefunden: ",noroute:"Keine Route gefunden.",nostations:"Keine passenden Schnelllader entlang der Route. Mindestleistung senken oder Umweg vergrößern.",infeasible:"Mit diesen Einstellungen kein machbarer Plan. Höher laden, Reserve senken oder Umweg vergrößern.",neterr:"Netzwerkfehler: ",
@@ -855,7 +856,7 @@ nav:"Navigation",gmaps:"Google Maps",alts:"Alternativen in der Nähe",use:"Nehme
 start:"Live-Fahrt starten",stop_live:"Live-Fahrt beenden",updsoc:"Akku-% aktualisieren",liveOn:"Live-Fahrt: Prüfung alle 2 Minuten",better:"Bessere Option voraus: ",saves:"spart",switchTo:"Wechseln",
 saved:"Letzte Fahrten",nosaved:"Geplante Fahrten erscheinen hier.",load:"Laden",del:"Löschen",teslaNote:"Supercharger: in der Tesla-App starten („Andere E-Autos laden“).",destination:"Ziel",
 estNote:"Auslastung wird aus Uhrzeit, Wochentag, Saison und Anzahl Ladepunkte geschätzt; mit Google-Schlüssel fließen Live-Zahlen ein, wenn du nah bist. Preise sind deine Schätzwerte.",gpsErr:"Standort nicht verfügbar.",myLoc:"Mein Standort",preferred:"bevorzugt",
-copied:"Kopiert",exportT:"Plan als Text kopieren"}};
+copied:"Kopiert",gmapNeed:"OpenStreetMap aktiv. Tippen, um einen Google-API-Schlüssel für Google Maps einzutragen.",gmapErr:"Google Maps konnte nicht laden (Schlüssel prüfen). OpenStreetMap wird angezeigt.",exportT:"Plan als Text kopieren"}};
 
 /* ---------- config (extend here) ---------- */
 const COUNTRY_NAMES={de:"DE",at:"AT",it:"IT",ch:"CH",fr:"FR",si:"SI",cz:"CZ",li:"LI",nl:"NL",be:"BE",lu:"LU",pl:"PL",hr:"HR",dk:"DK",hu:"HU",sk:"SK",es:"ES",pt:"PT",se:"SE",no:"NO"};
@@ -908,6 +909,7 @@ function applyLang(){
   const se=$("season"),sv=se.value||autoSeason();se.innerHTML=Object.keys(SEASON).map(k=>`<option value="${k}">${esc(t("seasons")[k])}</option>`).join("");se.value=sv;
   const st=$("style"),stv=st.value||"norm";st.innerHTML=Object.keys(STYLE).map(k=>`<option value="${k}">${esc(t("styles")[k])}</option>`).join("");st.value=stv;
   renderSaved();if(trip&&trip.plan)renderPlan();
+  const mn=$("mapnote");if(mn&&!mn.hidden)mn.textContent=t(S.gkey?"gmapErr":"gmapNeed");
 }
 function autoSeason(){const m=new Date().getMonth();return [11,0,1].includes(m)?"winter":[2,10].includes(m)?"mild":[5,6,7].includes(m)?"summer":"mild"}
 function msg(text,kind){$("msg").innerHTML=text?`<div class="banner ${kind||""}">${esc(text)}</div>`:""}
@@ -1151,7 +1153,37 @@ function renderPlan(){
   h+=`<p class="muted">${esc(t("estNote"))}</p></div>`;
   el.innerHTML=h;
 }
-function drawMap(fit){try{drawMap0(fit)}catch(e){console.warn("map",e)}}
+function drawMap(fit){try{if(gmap)drawGoogle(fit);else drawMap0(fit)}catch(e){console.warn("map",e)}}
+let gmap=null,gobjs=[],giw=null;
+function drawGoogle(fit){
+  if(!trip)return;const g=google.maps;gobjs.forEach(o=>o.setMap(null));gobjs=[];
+  const add=o=>{gobjs.push(o);return o};
+  const pop=(m,html)=>m.addListener("click",()=>{giw.setContent(html);giw.open({map:gmap,anchor:m})});
+  const path=trip.route.line.map(([lat,lng])=>({lat,lng}));
+  add(new g.Polyline({path,strokeColor:"#0f5a3e",strokeOpacity:.9,strokeWeight:5,map:gmap}));
+  const chosen=new Set((trip.plan?.stops||[]).map(s=>s.st));
+  trip.stations.forEach(s=>{if(chosen.has(s))return;const m=add(new g.Marker({position:{lat:s.lat,lng:s.lon},map:gmap,icon:{path:g.SymbolPath.CIRCLE,scale:5,fillColor:s.kw>=150?"#2f8f6a":"#6b7c76",fillOpacity:1,strokeColor:"#fff",strokeWeight:1.5}}));
+    pop(m,`<b>${esc(s.name)}</b><br>${esc(s.op.k)} · ${Math.round(s.kw)} kW · ${s.n}<br><a href="${gmapsDir(s.lat,s.lon)}" target="_blank" rel="noopener">${esc(t("nav"))}</a>`)});
+  (trip.plan?.stops||[]).forEach((s,k)=>{const m=add(new g.Marker({position:{lat:s.st.lat,lng:s.st.lon},map:gmap,zIndex:1000,label:{text:String(k+1),color:"#fff",fontWeight:"700",fontSize:"13px"},icon:{path:g.SymbolPath.CIRCLE,scale:14,fillColor:"#0f5a3e",fillOpacity:1,strokeColor:"#fff",strokeWeight:2}}));
+    pop(m,`<b>${esc(s.st.name)}</b><br>${hhmm(s.eta)} · ${Math.round(s.arrSoc)}→${Math.round(s.depSoc)}%<br><a href="${gmapsDir(s.st.lat,s.st.lon)}" target="_blank" rel="noopener">${esc(t("nav"))}</a>`)});
+  const d=trip.pts[trip.pts.length-1];add(new g.Marker({position:{lat:d.lat,lng:d.lon},map:gmap,zIndex:1001,label:{text:"◎",color:"#000",fontWeight:"700"},icon:{path:g.SymbolPath.CIRCLE,scale:14,fillColor:"#e8a317",fillOpacity:1,strokeColor:"#fff",strokeWeight:2}}));
+  if(gpsPos&&liveWatch)add(new g.Marker({position:{lat:gpsPos.lat,lng:gpsPos.lon},map:gmap,zIndex:1002,icon:{path:g.SymbolPath.CIRCLE,scale:8,fillColor:"#2563eb",fillOpacity:1,strokeColor:"#fff",strokeWeight:3}}));
+  if(fit){const b=new g.LatLngBounds();path.forEach(p=>b.extend(p));gmap.fitBounds(b,30)}
+}
+function loadGoogle(){return new Promise((res,rej)=>{if(window.google&&google.maps&&google.maps.Map)return res();window.__gmReady=res;window.gm_authFailure=()=>rej(new Error("auth"));const sc=document.createElement("script");sc.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(S.gkey)}&v=weekly&language=${lang}&callback=__gmReady`;sc.async=true;sc.onerror=()=>rej(new Error("load"));document.head.appendChild(sc);setTimeout(()=>rej(new Error("timeout")),15000)})}
+function initLeaflet(){
+  if(gmap){gmap=null;$("map").innerHTML=""}
+  map=L.map("map",{zoomControl:true}).setView([47.6,11.2],6);
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  new ResizeObserver(()=>map&&map.invalidateSize()).observe($("mapwrap"));
+}
+async function initMap(){
+  if(S.gkey){try{await loadGoogle();gmap=new google.maps.Map($("map"),{center:{lat:47.6,lng:11.2},zoom:6,mapTypeControl:false,streetViewControl:false,fullscreenControl:true,gestureHandling:"greedy",clickableIcons:false});giw=new google.maps.InfoWindow();$("mapnote").hidden=true;if(trip)drawMap(true);return}catch(e){gmap=null;$("mapnote").textContent=t("gmapErr");$("mapnote").hidden=false;console.warn("gmaps",e)}}
+  else{$("mapnote").textContent=t("gmapNeed");$("mapnote").hidden=false}
+  try{initLeaflet();if(trip)drawMap(true)}catch(e){console.warn(e)}
+}
 function drawMap0(fit){
   if(!map||!trip)return;layer.clearLayers();
   const line=L.polyline(trip.route.line,{color:"#0f5a3e",weight:5,opacity:.85}).addTo(layer);
@@ -1212,13 +1244,16 @@ function saveSettings(){
   const n=id=>+$(id).value;S={...S,vname:$("s_vname").value,cap:n("s_cap"),cons:n("s_cons"),dc:n("s_dc"),res:n("s_res"),dres:n("s_dres"),max:n("s_max"),minkw:n("s_minkw"),corr:n("s_corr"),wait:n("s_wait"),gkey:$("s_gkey").value.trim()};
   document.querySelectorAll("[data-c]").forEach(c=>{const k=c.dataset.c;if(c.checked&&!tmpC.includes(k))tmpC.push(k);if(!c.checked)tmpC=tmpC.filter(x=>x!==k)});
   document.querySelectorAll("[data-op]").forEach(i=>tmpO[+i.dataset.op].price=+i.value);document.querySelectorAll("[data-pref]").forEach(i=>tmpO[+i.dataset.pref].pref=i.checked);
+  const keyChanged=S.gkey!==(LS("settings")||{}).gkey&&!!(S.gkey||(LS("settings")||{}).gkey);
   S.countries=tmpC;S.ops=tmpO;tmpC=tmpO=null;SS("settings",S);$("dlg").close();
+  if(keyChanged)location.reload();
 }
 
 /* ---------- events ---------- */
 $("tripForm").addEventListener("submit",runPlan);
 $("lang").addEventListener("change",e=>{lang=e.target.value;SS("lang",lang);applyLang()});
 $("btnSet").addEventListener("click",openSettings);
+$("mapnote").addEventListener("click",openSettings);
 $("s_save").addEventListener("click",saveSettings);
 $("s_reset").addEventListener("click",()=>{S={...DEFAULTS,gkey:S.gkey};tmpC=tmpO=null;openSettings()});
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg")){tmpC=tmpO=null;$("dlg").close()}});
@@ -1237,13 +1272,7 @@ $("saved").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 
 /* ---------- init ---------- */
 applyLang();
-try{
-  map=L.map("map",{zoomControl:true}).setView([47.6,11.2],6);
-  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
-  layer=L.layerGroup().addTo(map);
-  new ResizeObserver(()=>map.invalidateSize()).observe($("mapwrap"));
-}catch(e){console.warn(e)}
+initMap();
 window.__ev={plan,chargeMin,waitMin,kmToSoc,prepLine,setStations:(st,km,min)=>{trip={stations:st,route:{km,min,line:[]},pts:[],startSoc:80,startTime:new Date()}},get S(){return S}};
 }
 </script>
