@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EV Route Charge Planner</title>
+<meta name="theme-color" content="#0f3d2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>/*LEAFLET_CSS*/</style>
+<style>
+/*
+VOICE: calm cockpit tool, one glance while driving
+IDEA: motorway sign board (green) + a trip strip of numbered stops
+PICTURE: live map with route and numbered charging stops
+COLOUR and TYPE: autobahn-sign green, white, amber warning, red alarm; Inter
+LAYOUT: controls column left, map right; stacks on phone (form, map, plan)
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#101614);--card:light-dark(#fff,#18211e);--ink:light-dark(#111a17,#e8efec);--mut:light-dark(#5b6a65,#9aaba5);--line:light-dark(#dde4e1,#2a3632);--sign:#0f5a3e;--sign2:#0b4630;--amb:#e8a317;--red:#d6332a;--ok:#1d9a5c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+header{background:var(--sign);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);position:sticky;top:0;z-index:1000}
+header h1{font-size:18px;margin:0;font-weight:700;flex:1;letter-spacing:.2px}
+header .sub{font-size:12px;opacity:.8;font-weight:400}
+header select,header button{background:var(--sign2);color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:8px 10px;font:inherit;min-height:40px}
+main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:0;min-height:calc(100vh - 60px)}
+#side{padding:14px;overflow:auto;max-height:calc(100vh - 60px)}
+#mapwrap{position:relative;min-height:420px}
+#map{position:absolute;inset:0}
+@media(max-width:860px){main{grid-template-columns:1fr}#side{max-height:none}#mapwrap{min-height:52vh;order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--amb);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}
+.row .narrow{flex:0 0 auto}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px}
+button.pri{background:var(--sign);color:#fff;border-color:var(--sign);font-weight:600;width:100%;font-size:16px}
+button.sm{min-height:36px;padding:6px 10px;font-size:13px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;min-height:40px;font-size:13px}.seg button.on{background:var(--sign);color:#fff}
+.muted{color:var(--mut);font-size:13px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.sum div{background:var(--bg);border-radius:8px;padding:8px}.sum b{display:block;font-size:18px;white-space:nowrap}.sum span{font-size:12px;color:var(--mut)}
+.stop{border-left:4px solid var(--sign);padding:10px 0 10px 12px;margin:10px 0;position:relative}
+.stop h3{margin:0 0 2px;font-size:16px;display:flex;gap:8px;align-items:center}
+.num{background:var(--sign);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;font-size:13px;flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.risk-low{background:#1d9a5c22;border-color:#1d9a5c;color:light-dark(#11663c,#7fe0ab)}
+.risk-med{background:#e8a31722;border-color:#e8a317;color:light-dark(#8a5d00,#ffd27a)}
+.risk-high{background:#d6332a22;border-color:#d6332a;color:light-dark(#9c1f18,#ff9a93)}
+.live{background:#2563eb22;border-color:#2563eb}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.acts a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:8px;background:var(--sign);color:#fff;min-height:38px}
+.acts a.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+details.alts{margin-top:6px}details.alts summary{cursor:pointer;font-size:13px;color:var(--mut)}
+.altrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px;align-items:center}
+.end{border-left-color:var(--amb)}
+.banner{background:var(--amb);color:#1b1300;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-weight:600}
+.banner.err{background:var(--red);color:#fff}
+.prog{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--amb);width:0;transition:width .3s}
+dialog{border:0;border-radius:14px;padding:0;max-width:560px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog .in{padding:16px;max-height:80vh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;border-bottom:1px solid var(--line);text-align:left}td input{min-height:36px;padding:6px;font-size:14px}
+.pin{background:var(--sign);color:#fff;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;box-shadow:0 2px 6px #0006}
+.pin.dest{background:var(--amb);color:#000}
+.dot{width:10px;height:10px;border-radius:50%;background:#6b7c76;border:1px solid #fff}
+.dot.fast{background:#2f8f6a}
+.livebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="title">EV Route Charge Planner<div class="sub" data-t="subtitle"></div></h1>
+  <select id="lang" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="de">Deutsch</option></select>
+  <button id="btnSet" data-t="settings">⚙</button>
+</header>
+<main>
+<section id="side">
+  <div id="msg"></div>
+  <form class="card" id="tripForm">
+    <label for="from" data-t="from">From</label>
+    <div class="row"><input id="from" autocomplete="off"><button type="button" class="narrow" id="btnGps" title="GPS">📍</button></div>
+    <label for="via" data-t="via">Via (optional, separate with ;)</label>
+    <input id="via" autocomplete="off">
+    <label for="to" data-t="to">Destination</label>
+    <input id="to" autocomplete="off" required>
+    <div class="row">
+      <div><label for="soc" data-t="soc">Battery now (%)</label><input id="soc" type="number" min="1" max="100" value="80"></div>
+      <div><label for="dep" data-t="dep">Departure</label><input id="dep" type="datetime-local"></div>
+    </div>
+    <div class="row">
+      <div><label for="season" data-t="season">Conditions</label><select id="season"></select></div>
+      <div><label for="style" data-t="style">Driving</label><select id="style"></select></div>
+    </div>
+    <label><input type="checkbox" id="roofbox" style="width:auto;min-height:0"> <span data-t="roofbox">Roof box mounted</span></label>
+    <label data-t="goal">Optimise for</label>
+    <div class="seg" id="goal"><button type="button" data-v="fast" data-t="g_fast">Fastest</button><button type="button" data-v="bal" class="on" data-t="g_bal">Balanced</button><button type="button" data-v="cheap" data-t="g_cheap">Cheapest</button></div>
+    <div style="margin-top:12px"><button class="pri" type="submit" id="btnPlan" data-t="plan">Plan route</button></div>
+    <div class="prog" hidden id="prog"><i></i></div>
+    <div class="muted" id="status" style="margin-top:6px"></div>
+  </form>
+  <div id="result"></div>
+  <div class="card" id="saved"></div>
+</section>
+<section id="mapwrap"><div id="map"></div></section>
+</main>
+
+<dialog id="dlg"><div class="in">
+  <h2 style="margin-top:0" data-t="settings_t">Settings</h2>
+  <h3 data-t="vehicle">Vehicle</h3>
+  <div class="row">
+    <div><label data-t="v_name">Model</label><input id="s_vname"></div>
+    <div><label data-t="v_cap">Usable battery (kWh)</label><input id="s_cap" type="number" step="0.1"></div>
+  </div>
+  <div class="row">
+    <div><label data-t="v_cons">Consumption @120 km/h, mild (kWh/100km)</label><input id="s_cons" type="number" step="0.1"></div>
+    <div><label data-t="v_dc">Max DC power (kW)</label><input id="s_dc" type="number"></div>
+  </div>
+  <h3 data-t="strategy">Strategy</h3>
+  <div class="row">
+    <div><label data-t="s_res">Arrive at charger with ≥ (%)</label><input id="s_res" type="number"></div>
+    <div><label data-t="s_dres">Arrive at destination with ≥ (%)</label><input id="s_dres" type="number"></div>
+  </div>
+  <div class="row">
+    <div><label data-t="s_max">Charge up to (%)</label><input id="s_max" type="number"></div>
+    <div><label data-t="s_minkw">Min charger power (kW)</label><input id="s_minkw" type="number"></div>
+  </div>
+  <div class="row">
+    <div><label data-t="s_corr">Max detour from route (km)</label><input id="s_corr" type="number" step="0.5"></div>
+    <div><label data-t="s_wait">Re-route if wait > (min)</label><input id="s_wait" type="number"></div>
+  </div>
+  <h3 data-t="countries">Countries</h3>
+  <div id="s_countries" class="tags"></div>
+  <div class="row"><div><label data-t="addc">Add country (ISO code, e.g. hu, sk, es)</label><input id="s_addc" maxlength="2"></div><button type="button" class="narrow" id="s_addcb">+</button></div>
+  <h3 data-t="prices">Operators &amp; your price (€/kWh)</h3>
+  <p class="muted" data-t="prices_note">Defaults are rough ad-hoc prices. Enter the prices of your own tariffs (BMW Charging, IONITY Plus, Tesla membership, EnBW).</p>
+  <table><thead><tr><th data-t="op">Operator</th><th>€/kWh</th><th data-t="pref">Prefer</th></tr></thead><tbody id="s_ops"></tbody></table>
+  <div class="row"><div><label data-t="addop">Add operator (name)</label><input id="s_addop"></div><button type="button" class="narrow" id="s_addopb">+</button></div>
+  <h3>Google</h3>
+  <label data-t="gkey">Google Maps Platform API key (optional: live charger availability + traffic)</label>
+  <input id="s_gkey" type="password" autocomplete="off">
+  <p class="muted" data-t="gkey_note">Needs “Places API (New)” and “Routes API” enabled. The key stays in this browser only.</p>
+  <div class="row" style="margin-top:12px"><button type="button" id="s_reset" data-t="reset">Reset</button><button type="button" class="pri" id="s_save" data-t="save">Save</button></div>
+</div></dialog>
+
+<script>/*LEAFLET_JS*/</script>
+<script>
+{
+/* ---------- i18n ---------- */
+const T={
+en:{title:"EV Route Charge Planner",subtitle:"Europe · charge stops on your route",settings:"⚙ Settings",from:"From",via:"Via (optional, separate with ;)",to:"Destination",soc:"Battery now (%)",dep:"Departure",season:"Conditions",style:"Driving",roofbox:"Roof box mounted",goal:"Optimise for",g_fast:"Fastest",g_bal:"Balanced",g_cheap:"Cheapest",plan:"Plan route",settings_t:"Settings",vehicle:"Vehicle",v_name:"Model",v_cap:"Usable battery (kWh)",v_cons:"Consumption @120 km/h, mild (kWh/100km)",v_dc:"Max DC power (kW)",strategy:"Strategy",s_res:"Arrive at charger with ≥ (%)",s_dres:"Arrive at destination with ≥ (%)",s_max:"Charge up to (%)",s_minkw:"Min charger power (kW)",s_corr:"Max detour from route (km)",s_wait:"Re-route if wait > (min)",countries:"Countries",addc:"Add country (ISO code, e.g. hu, sk, es)",prices:"Operators & your price (€/kWh)",prices_note:"Defaults are rough ad-hoc prices. Enter the prices of your own tariffs (BMW Charging, IONITY Plus, Tesla membership, EnBW).",op:"Operator",pref:"Prefer",addop:"Add operator (name)",gkey:"Google Maps Platform API key (optional: live charger availability + traffic)",gkey_note:"Needs “Places API (New)” and “Routes API” enabled. The key stays in this browser only.",reset:"Reset",save:"Save",
+seasons:{summer:"Summer (>15°C)",mild:"Mild (5–15°C)",winter:"Winter (<5°C)",snow:"Snow / ski trip (<−5°C)"},styles:{eco:"Relaxed (≤110 km/h)",norm:"Normal (≤130 km/h)",fast:"Fast (Autobahn 150+)"},
+geocoding:"Finding places…",routing:"Calculating route…",chargers:"Loading chargers along the route…",planning:"Optimising stops…",live:"Checking live availability (Google)…",
+noplace:"Place not found: ",noroute:"No route found.",nostations:"No suitable fast chargers found along the route. Lower the minimum power or widen the detour.",infeasible:"No feasible plan with these settings. Try charging up to a higher %, a lower reserve, or a wider detour.",neterr:"Network error: ",
+dist:"Distance",drive:"Driving",charge:"Charging",wait:"Waiting",arrive:"Arrival",cost:"Est. cost",arrsoc:"Arrive with",stops:"stops",
+nostop:"No charging needed. You arrive with",stop:"Stop",kmfrom:"km from start",eta:"ETA",chargeTo:"charge",min:"min",stalls:"stalls",detour:"detour",
+risk_low:"Free likely",risk_med:"May be busy",risk_high:"Likely busy",waitEst:"wait ≈",livenow:"Live now",free:"free",of:"of",oos:"out of order",
+nav:"Navigate",gmaps:"Google Maps",alts:"Alternatives nearby",use:"Use",tripAll:"Open whole trip in Google Maps",tripNote:"Google Maps phones accept only a few waypoints; navigate stop by stop if it's cut off.",
+start:"Start live trip",stop_live:"Stop live trip",updsoc:"Update battery %",liveOn:"Live trip: re-checking every 2 minutes",better:"Better option ahead: ",saves:"saves",switchTo:"Switch",
+saved:"Recent trips",nosaved:"Your planned trips appear here.",load:"Load",del:"Delete",teslaNote:"Supercharger: start in the Tesla app (“Charge your other EV”).",destination:"Destination",
+estNote:"Crowding is predicted from time of day, weekday, season and number of stalls; with a Google key, live counts are blended in when you're close. Prices are your estimates.",gpsErr:"Location not available.",myLoc:"My location",preferred:"preferred",
+copied:"Copied",exportT:"Copy plan as text"},
+ko:{title:"EV 경로 충전 플래너",subtitle:"유럽 · 경로상 충전소 추천",settings:"⚙ 설정",from:"출발지",via:"경유지 (선택, ; 로 구분)",to:"목적지",soc:"현재 배터리 (%)",dep:"출발 시각",season:"날씨/계절",style:"운전 스타일",roofbox:"루프박스 장착",goal:"최적화 기준",g_fast:"최단 시간",g_bal:"균형",g_cheap:"최저 비용",plan:"경로 계획하기",settings_t:"설정",vehicle:"차량",v_name:"모델",v_cap:"사용 가능 배터리 (kWh)",v_cons:"120km/h 온화한 날 소비 (kWh/100km)",v_dc:"최대 DC 충전 (kW)",strategy:"충전 전략",s_res:"충전소 도착 시 최소 (%)",s_dres:"목적지 도착 시 최소 (%)",s_max:"최대 충전 (%)",s_minkw:"최소 충전기 출력 (kW)",s_corr:"경로에서 최대 우회 (km)",s_wait:"대기 예상이 이보다 길면 우회 (분)",countries:"국가",addc:"국가 추가 (ISO 코드, 예: hu, sk, es)",prices:"충전 사업자와 내 요금 (€/kWh)",prices_note:"기본값은 대략적인 비회원 가격이에요. BMW Charging, IONITY Plus, Tesla 멤버십, EnBW 등 실제 가입한 요금으로 바꿔주세요.",op:"사업자",pref:"선호",addop:"사업자 추가 (이름)",gkey:"Google Maps Platform API 키 (선택: 실시간 빈 충전기 + 교통 반영)",gkey_note:"“Places API (New)”와 “Routes API”를 켜야 해요. 키는 이 브라우저에만 저장돼요.",reset:"초기화",save:"저장",
+seasons:{summer:"여름 (15°C 이상)",mild:"선선함 (5–15°C)",winter:"겨울 (5°C 미만)",snow:"한겨울/스키 (−5°C 미만)"},styles:{eco:"여유 (110km/h 이하)",norm:"보통 (130km/h 이하)",fast:"빠르게 (아우토반 150+)"},
+geocoding:"장소 찾는 중…",routing:"경로 계산 중…",chargers:"경로 주변 충전소 불러오는 중…",planning:"충전 계획 최적화 중…",live:"실시간 빈 충전기 확인 중 (Google)…",
+noplace:"장소를 찾지 못했어요: ",noroute:"경로를 찾지 못했어요.",nostations:"경로 주변에 맞는 급속 충전소가 없어요. 최소 출력을 낮추거나 우회 거리를 늘려보세요.",infeasible:"이 설정으로는 가능한 계획이 없어요. 최대 충전 %를 올리거나, 최소 잔량을 낮추거나, 우회 거리를 늘려보세요.",neterr:"네트워크 오류: ",
+dist:"거리",drive:"주행",charge:"충전",wait:"대기",arrive:"도착",cost:"예상 비용",arrsoc:"도착 잔량",stops:"회 충전",
+nostop:"충전 없이 갈 수 있어요. 도착 잔량",stop:"충전",kmfrom:"km 지점",eta:"도착 예정",chargeTo:"충전",min:"분",stalls:"대",detour:"우회",
+risk_low:"여유 예상",risk_med:"붐빌 수 있음",risk_high:"혼잡 예상",waitEst:"대기 약",livenow:"지금 실시간",free:"빈 자리",of:"/",oos:"고장",
+nav:"길안내",gmaps:"구글맵",alts:"근처 대안 충전소",use:"이곳으로",tripAll:"전체 경로를 구글맵에서 열기",tripNote:"휴대폰 구글맵은 경유지를 몇 개만 받아요. 잘리면 충전소별 길안내 버튼을 쓰세요.",
+start:"실시간 주행 시작",stop_live:"실시간 주행 끝내기",updsoc:"배터리 % 업데이트",liveOn:"실시간 주행 중: 2분마다 다시 확인",better:"더 나은 충전소가 있어요: ",saves:"절약",switchTo:"바꾸기",
+saved:"최근 경로",nosaved:"계획한 경로가 여기에 저장돼요.",load:"불러오기",del:"삭제",teslaNote:"슈퍼차저: Tesla 앱(“Charge Your Other EV”)에서 충전 시작.",destination:"목적지",
+estNote:"혼잡도는 시간대, 요일, 계절, 충전기 수로 예측해요. Google 키가 있으면 가까워졌을 때 실시간 빈 자리 수를 반영해요. 가격은 설정에 넣은 값 기준 추정이에요.",gpsErr:"현재 위치를 가져올 수 없어요.",myLoc:"현재 위치",preferred:"선호",
+copied:"복사됨",exportT:"계획을 텍스트로 복사"},
+de:{title:"EV Routen-Ladeplaner",subtitle:"Europa · Ladestopps auf deiner Route",settings:"⚙ Einstellungen",from:"Start",via:"Über (optional, mit ; trennen)",to:"Ziel",soc:"Akku jetzt (%)",dep:"Abfahrt",season:"Bedingungen",style:"Fahrweise",roofbox:"Dachbox montiert",goal:"Optimieren für",g_fast:"Schnellste",g_bal:"Ausgewogen",g_cheap:"Günstigste",plan:"Route planen",settings_t:"Einstellungen",vehicle:"Fahrzeug",v_name:"Modell",v_cap:"Nutzbarer Akku (kWh)",v_cons:"Verbrauch bei 120 km/h, mild (kWh/100 km)",v_dc:"Max. DC-Leistung (kW)",strategy:"Strategie",s_res:"Ankunft am Lader mit ≥ (%)",s_dres:"Ankunft am Ziel mit ≥ (%)",s_max:"Laden bis (%)",s_minkw:"Min. Ladeleistung (kW)",s_corr:"Max. Umweg von der Route (km)",s_wait:"Umplanen bei Wartezeit > (min)",countries:"Länder",addc:"Land hinzufügen (ISO-Code, z. B. hu, sk, es)",prices:"Anbieter & dein Preis (€/kWh)",prices_note:"Standardwerte sind grobe Ad-hoc-Preise. Trag die Preise deiner Tarife ein (BMW Charging, IONITY Plus, Tesla-Mitgliedschaft, EnBW).",op:"Anbieter",pref:"Bevorzugt",addop:"Anbieter hinzufügen (Name)",gkey:"Google-Maps-Platform-API-Schlüssel (optional: Live-Verfügbarkeit + Verkehr)",gkey_note:"„Places API (New)“ und „Routes API“ aktivieren. Der Schlüssel bleibt nur in diesem Browser.",reset:"Zurücksetzen",save:"Speichern",
+seasons:{summer:"Sommer (>15 °C)",mild:"Mild (5–15 °C)",winter:"Winter (<5 °C)",snow:"Schnee / Skiurlaub (<−5 °C)"},styles:{eco:"Entspannt (≤110 km/h)",norm:"Normal (≤130 km/h)",fast:"Zügig (Autobahn 150+)"},
+geocoding:"Orte werden gesucht…",routing:"Route wird berechnet…",chargers:"Ladesäulen entlang der Route werden geladen…",planning:"Stopps werden optimiert…",live:"Live-Verfügbarkeit wird geprüft (Google)…",
+noplace:"Ort nicht gefunden: ",noroute:"Keine Route gefunden.",nostations:"Keine passenden Schnelllader entlang der Route. Mindestleistung senken oder Umweg vergrößern.",infeasible:"Mit diesen Einstellungen kein machbarer Plan. Höher laden, Reserve senken oder Umweg vergrößern.",neterr:"Netzwerkfehler: ",
+dist:"Strecke",drive:"Fahrt",charge:"Laden",wait:"Warten",arrive:"Ankunft",cost:"Kosten ca.",arrsoc:"Ankunft mit",stops:"Stopps",
+nostop:"Kein Ladestopp nötig. Ankunft mit",stop:"Stopp",kmfrom:"km ab Start",eta:"Ankunft",chargeTo:"laden",min:"Min.",stalls:"Ladepunkte",detour:"Umweg",
+risk_low:"Wahrscheinlich frei",risk_med:"Evtl. belegt",risk_high:"Wahrscheinlich voll",waitEst:"Wartezeit ≈",livenow:"Live jetzt",free:"frei",of:"von",oos:"defekt",
+nav:"Navigation",gmaps:"Google Maps",alts:"Alternativen in der Nähe",use:"Nehmen",tripAll:"Ganze Fahrt in Google Maps öffnen",tripNote:"Google Maps am Handy nimmt nur wenige Zwischenziele; sonst Stopp für Stopp navigieren.",
+start:"Live-Fahrt starten",stop_live:"Live-Fahrt beenden",updsoc:"Akku-% aktualisieren",liveOn:"Live-Fahrt: Prüfung alle 2 Minuten",better:"Bessere Option voraus: ",saves:"spart",switchTo:"Wechseln",
+saved:"Letzte Fahrten",nosaved:"Geplante Fahrten erscheinen hier.",load:"Laden",del:"Löschen",teslaNote:"Supercharger: in der Tesla-App starten („Andere E-Autos laden“).",destination:"Ziel",
+estNote:"Auslastung wird aus Uhrzeit, Wochentag, Saison und Anzahl Ladepunkte geschätzt; mit Google-Schlüssel fließen Live-Zahlen ein, wenn du nah bist. Preise sind deine Schätzwerte.",gpsErr:"Standort nicht verfügbar.",myLoc:"Mein Standort",preferred:"bevorzugt",
+copied:"Kopiert",exportT:"Plan als Text kopieren"}};
+
+/* ---------- config (extend here) ---------- */
+const COUNTRY_NAMES={de:"DE",at:"AT",it:"IT",ch:"CH",fr:"FR",si:"SI",cz:"CZ",li:"LI",nl:"NL",be:"BE",lu:"LU",pl:"PL",hr:"HR",dk:"DK",hu:"HU",sk:"SK",es:"ES",pt:"PT",se:"SE",no:"NO"};
+const DEFAULT_COUNTRIES=["de","at","it","ch","fr","si","cz","li","nl","be","lu","pl","hr","dk"];
+// match = regex on name/operator/brand tags. price = rough ad-hoc €/kWh (user edits). kw = typical max DC if tags missing. n = typical stalls.
+const DEFAULT_OPS=[
+ {k:"IONITY",m:"ionity",price:0.49,kw:300,n:6,pref:true,dc:1},
+ {k:"Tesla Supercharger",m:"supercharger|tesla",price:0.55,kw:250,n:12,pref:true,dc:1},
+ {k:"EnBW",m:"enbw",price:0.59,kw:300,n:8,pref:true},
+ {k:"Fastned",m:"fastned",price:0.69,kw:300,n:6,dc:1},
+ {k:"Aral pulse",m:"aral",price:0.65,kw:300,n:6,dc:1},
+ {k:"Allego",m:"allego",price:0.69,kw:150,n:4},
+ {k:"Shell Recharge",m:"shell",price:0.69,kw:150,n:4},
+ {k:"EWE Go",m:"ewe",price:0.59,kw:150,n:4},
+ {k:"Electra",m:"electra",price:0.49,kw:300,n:6,dc:1},
+ {k:"TotalEnergies",m:"total",price:0.59,kw:150,n:4},
+ {k:"SMATRICS",m:"smatrics",price:0.69,kw:150,n:4},
+ {k:"Verbund",m:"verbund",price:0.65,kw:150,n:4},
+ {k:"Free To X",m:"free to x|freetox",price:0.65,kw:300,n:6},
+ {k:"Ewiva",m:"ewiva",price:0.62,kw:300,n:6,dc:1},
+ {k:"Atlante",m:"atlante",price:0.65,kw:300,n:6},
+ {k:"Be Charge / Plenitude",m:"be charge|plenitude",price:0.69,kw:150,n:4},
+ {k:"Enel X / Enel",m:"enel",price:0.69,kw:150,n:4},
+ {k:"GOFAST",m:"gofast",price:0.69,kw:150,n:6,dc:1},
+ {k:"Petrol (SI)",m:"petrol",price:0.59,kw:150,n:4},
+ {k:"Other",m:"",price:0.69,kw:50,n:2}];
+const DEFAULTS={vname:"BMW iX1 xDrive30",cap:64.7,cons:19,dc:130,res:15,dres:15,max:80,minkw:50,corr:3,wait:10,countries:DEFAULT_COUNTRIES,ops:DEFAULT_OPS,gkey:""};
+// iX1 DC charging curve (approx., kW by SoC %)
+const CURVE=[[0,105],[10,125],[20,130],[35,125],[50,105],[60,90],[70,75],[80,55],[90,30],[100,8]];
+const SEASON={summer:1.0,mild:1.08,winter:1.25,snow:1.38};
+const SEASON_P={summer:1,mild:1,winter:0.9,snow:0.8};
+const STYLE={eco:0.86,norm:1.0,fast:1.22};
+
+/* ---------- state ---------- */
+const LS=k=>{try{return JSON.parse(localStorage.getItem("evp_"+k))}catch(e){return null}};
+const SS=(k,v)=>{try{localStorage.setItem("evp_"+k,JSON.stringify(v))}catch(e){}};
+let S=Object.assign({},DEFAULTS,LS("settings")||{});
+let lang=LS("lang")||(navigator.language||"ko").slice(0,2);if(!T[lang])lang="en";
+let goal="bal",map,layer,trip=null,liveWatch=null,liveTimer=null,wakeLock=null,gpsPos=null;
+const $=id=>document.getElementById(id);
+const t=k=>T[lang][k]??T.en[k]??k;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const hhmm=d=>d.toLocaleTimeString(lang==="ko"?"ko-KR":lang,{hour:"2-digit",minute:"2-digit"});
+const fmtDur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h}h ${String(r).padStart(2,"0")}`:`${r} ${t("min")}`};
+
+function applyLang(){
+  document.documentElement.lang=lang;$("lang").value=lang;
+  document.querySelectorAll("[data-t]").forEach(el=>{const k=el.dataset.t;if(k==="title"){el.firstChild.textContent=t("title");return}el.textContent=t(k)});
+  const se=$("season"),sv=se.value||autoSeason();se.innerHTML=Object.keys(SEASON).map(k=>`<option value="${k}">${esc(t("seasons")[k])}</option>`).join("");se.value=sv;
+  const st=$("style"),stv=st.value||"norm";st.innerHTML=Object.keys(STYLE).map(k=>`<option value="${k}">${esc(t("styles")[k])}</option>`).join("");st.value=stv;
+  renderSaved();if(trip&&trip.plan)renderPlan();
+}
+function autoSeason(){const m=new Date().getMonth();return [11,0,1].includes(m)?"winter":[2,10].includes(m)?"mild":[5,6,7].includes(m)?"summer":"mild"}
+function msg(text,kind){$("msg").innerHTML=text?`<div class="banner ${kind||""}">${esc(text)}</div>`:""}
+function status(text,p){$("status").textContent=text||"";const pr=$("prog");pr.hidden=p==null;if(p!=null)pr.firstElementChild.style.width=(p*100)+"%"}
+
+/* ---------- geo helpers ---------- */
+const R=6371;const rad=x=>x*Math.PI/180;
+function hav(a,b){const dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]);const h=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function decodePoly(str){let i=0,lat=0,lng=0,out=[];while(i<str.length){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lat+=(r&1)?~(r>>1):(r>>1);sh=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lng+=(r&1)?~(r>>1):(r>>1);out.push([lat/1e5,lng/1e5])}return out}
+async function getJSON(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,140));return r.json()}
+
+async function geocode(q){
+  q=q.trim();const m=q.match(/^\s*(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)\s*$/);
+  if(m)return{lat:+m[1],lon:+m[3],name:q};
+  if(q===t("myLoc")&&gpsPos)return{...gpsPos,name:q};
+  const url=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=${lang}&countrycodes=${S.countries.join(",")}&q=${encodeURIComponent(q)}`;
+  const j=await getJSON(url);if(!j.length)throw new Error(t("noplace")+q);
+  return{lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name.split(",").slice(0,2).join(",")};
+}
+
+async function route(points){
+  if(S.gkey){try{return await routeGoogle(points)}catch(e){console.warn("Google route failed, using OSRM",e)}}
+  const coords=points.map(p=>`${p.lon},${p.lat}`).join(";");
+  const j=await getJSON(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`);
+  if(!j.routes||!j.routes.length)throw new Error(t("noroute"));
+  const r=j.routes[0];return{line:r.geometry.coordinates.map(c=>[c[1],c[0]]),km:r.distance/1000,min:r.duration/60*1.08,src:"OSRM"};
+}
+async function routeGoogle(points){
+  const ll=p=>({location:{latLng:{latitude:p.lat,longitude:p.lon}}});
+  const body={origin:ll(points[0]),destination:ll(points[points.length-1]),intermediates:points.slice(1,-1).map(ll),travelMode:"DRIVE",routingPreference:"TRAFFIC_AWARE",departureTime:depTime()>new Date()?depTime().toISOString():undefined};
+  const j=await getJSON("https://routes.googleapis.com/directions/v2:computeRoutes",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":S.gkey,"X-Goog-FieldMask":"routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline"},body:JSON.stringify(body)});
+  const r=j.routes[0];return{line:decodePoly(r.polyline.encodedPolyline),km:r.distanceMeters/1000,min:parseInt(r.duration)/60,src:"Google"};
+}
+
+/* ---------- route geometry: cumulative km ---------- */
+function prepLine(line){
+  const pts=[{p:line[0],km:0}];let acc=0;
+  for(let i=1;i<line.length;i++){acc+=hav(line[i-1],line[i]);if(acc-pts[pts.length-1].km>=0.5||i===line.length-1)pts.push({p:line[i],km:acc})}
+  return pts;
+}
+function sample(pts,stepKm){const out=[pts[0]];for(const q of pts)if(q.km-out[out.length-1].km>=stepKm)out.push(q);out.push(pts[pts.length-1]);return out}
+function project(pts,ll){let best=1e9,km=0,bi=0;for(let i=0;i<pts.length;i++){const d=hav(pts[i].p,ll);if(d<best){best=d;km=pts[i].km;bi=i}}return{off:best,km,i:bi}}
+
+/* ---------- chargers from OpenStreetMap (Overpass) ---------- */
+function opOf(tags){const s=[tags.name,tags.operator,tags.brand,tags.network].filter(Boolean).join(" ").toLowerCase();for(const o of S.ops){if(o.m&&new RegExp(o.m).test(s))return o}return S.ops.find(o=>!o.m)||S.ops[S.ops.length-1]}
+function hasCombo(tags){return Object.keys(tags).some(k=>/^socket:(type2_combo|ccs|tesla_supercharger_ccs)/.test(k)&&tags[k]!=="no"&&tags[k]!=="0")}
+function kwOf(tags,op){let best=0;for(const[k,v]of Object.entries(tags)){if(/^socket:(type2_combo|ccs|tesla_supercharger_ccs).*:output$/.test(k)||k==="charging_station:output"||k==="maxpower"){const n=parseFloat(String(v).replace(",","."));if(!isNaN(n)){const kw=/mw/i.test(v)?n*1000:(/w$/i.test(v)&&!/kw/i.test(v)&&n>1000?n/1000:n);best=Math.max(best,kw)}}}
+  if(best)return best;if(op.dc||hasCombo(tags))return op.k==="Other"?50:op.kw;return 0}
+function isCCS(tags,op){if(/destination/i.test((tags.name||"")+(tags.network||""))||tags["socket:tesla_destination"])return false;return hasCombo(tags)||!!op.dc}
+async function overpass(q){
+  const hosts=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];let err;
+  for(const h of hosts){try{return await getJSON(h,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}})}catch(e){err=e}}throw err;
+}
+async function loadStations(pts,onp){
+  const smp=sample(pts,6),radius=Math.round(S.corr*1000),chunk=45,found=new Map();
+  for(let c=0;c<smp.length;c+=chunk-1){
+    const seg=smp.slice(c,c+chunk);if(seg.length<2&&c>0)break;
+    const poly=seg.map(q=>q.p[0].toFixed(5)+","+q.p[1].toFixed(5)).join(",");
+    const q=`[out:json][timeout:60];(node["amenity"="charging_station"](around:${radius},${poly});way["amenity"="charging_station"](around:${radius},${poly}););out center tags;`;
+    const j=await overpass(q);
+    for(const e of j.elements){const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(lat==null)continue;found.set(e.type+e.id,{lat,lon,tags:e.tags||{}})}
+    onp&&onp(Math.min(1,(c+chunk)/smp.length));
+  }
+  const list=[];
+  for(const[id,s]of found){
+    const tg=s.tags,op=opOf(tg),kw=kwOf(tg,op);if(!isCCS(tg,op)||kw<S.minkw)continue;
+    if(tg.access&&/private|no|customers/.test(tg.access)&&!/tesla/i.test(op.k))continue;
+    const pr=project(pts,[s.lat,s.lon]);if(pr.off>S.corr+0.5)continue;
+    const n=parseInt(tg.capacity)||op.n||2;
+    list.push({id,lat:s.lat,lon:s.lon,name:tg.name||tg.brand||tg.operator||op.k,op,kw:Math.min(kw,400),n:clamp(n,1,40),km:pr.km,off:pr.off,tesla:/tesla/i.test(op.k)});
+  }
+  // merge duplicates within 120 m (same site mapped twice)
+  list.sort((a,b)=>a.km-b.km);const out=[];
+  for(const s of list){const d=out.find(o=>Math.abs(o.km-s.km)<1&&hav([o.lat,o.lon],[s.lat,s.lon])<0.12);if(d){d.n=Math.max(d.n,s.n);d.kw=Math.max(d.kw,s.kw)}else out.push(s)}
+  return out;
+}
+
+/* ---------- Google live availability ---------- */
+async function liveFor(st){
+  if(!S.gkey)return;
+  try{
+    const j=await getJSON("https://places.googleapis.com/v1/places:searchNearby",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":S.gkey,"X-Goog-FieldMask":"places.displayName,places.location,places.evChargeOptions,places.googleMapsUri"},body:JSON.stringify({includedTypes:["electric_vehicle_charging_station"],maxResultCount:3,locationRestriction:{circle:{center:{latitude:st.lat,longitude:st.lon},radius:250}}})});
+    const p=(j.places||[]).map(p=>({p,d:hav([st.lat,st.lon],[p.location.latitude,p.location.longitude])})).sort((a,b)=>a.d-b.d)[0];if(!p)return;
+    st.gmaps=p.p.googleMapsUri;const ev=p.p.evChargeOptions;if(!ev)return;
+    let tot=0,av=0,oos=0,known=false;
+    for(const a of ev.connectorAggregation||[]){if(/CCS|COMBO/i.test(a.type||"")||(a.maxChargeRateKw||0)>=50){tot+=a.count||0;if(a.availableCount!=null){known=true;av+=a.availableCount;oos+=a.outOfServiceCount||0}}}
+    if(tot)st.n=Math.max(1,tot-oos);
+    if(known)st.live={free:av,total:tot,oos,at:new Date()};
+  }catch(e){console.warn("live",e)}
+}
+
+/* ---------- vehicle model ---------- */
+function consumption(){return S.cons*SEASON[$("season").value]*STYLE[$("style").value]*($("roofbox").checked?1.15:1)}
+const kmToSoc=km=>km*consumption()/100/S.cap*100;
+function curveKW(soc){for(let i=1;i<CURVE.length;i++){if(soc<=CURVE[i][0]){const[a,pa]=CURVE[i-1],[b,pb]=CURVE[i];return pa+(pb-pa)*(soc-a)/(b-a)}}return 8}
+function chargeMin(from,to,stationKW){if(to<=from)return 0;let m=0;const f=SEASON_P[$("season").value]*(S.dc/130);for(let s=from;s<to;s+=1){const kw=Math.max(5,Math.min(curveKW(s)*f,stationKW*0.92,S.dc));m+=Math.min(1,to-s)*S.cap/100/kw*60}return m}
+
+/* ---------- crowding prediction ---------- */
+const WD=[.10,.07,.05,.05,.05,.08,.15,.25,.35,.40,.45,.50,.55,.55,.55,.58,.62,.62,.55,.45,.35,.27,.20,.14];
+const WE=[.10,.07,.05,.05,.05,.06,.10,.20,.38,.55,.65,.68,.65,.60,.58,.60,.62,.58,.50,.40,.30,.22,.16,.12];
+function occupancy(st,when){
+  const d=when.getDay(),h=when.getHours();let p=(d===0||d===6?WE:WD)[h];
+  if(d===5&&h>=13&&h<=20)p*=1.25;if(d===0&&h>=14&&h<=20)p*=1.2;
+  const mo=when.getMonth();if([0,1,2,11].includes(mo)&&d===6)p*=1.2; // ski Saturdays
+  if([6,7].includes(mo))p*=1.2; // summer holiday traffic
+  if(st.off<0.4)p*=1.15; // directly on motorway service area
+  if(st.tesla)p*=1.1;
+  p=clamp(p,0.03,0.97);
+  let src="model";
+  if(st.live){const mins=(when-st.live.at)/60000;const w=clamp(1-mins/90,0,1);const pl=st.live.total?1-st.live.free/Math.max(1,st.live.total-st.live.oos):p;p=w*pl+(1-w)*p;if(w>0.3)src="live"}
+  return{p,src};
+}
+function waitMin(st,when){
+  const{p,src}=occupancy(st,when),n=Math.max(1,st.n);
+  const pFull=Math.pow(p,Math.max(1,n*0.7));
+  let w=pFull*(28/n)*(1+2*pFull);
+  if(st.live&&src==="live"&&st.live.free===0)w=Math.max(w,28/n);
+  return{w,p,pFull,src};
+}
+const riskOf=w=>w<3?"low":w<S.wait?"med":"high";
+
+/* ---------- planner (dynamic programming over stations along the route) ---------- */
+function plan(stations,opts){
+  const{startKm=0,startSoc,totalKm,totalMin,startTime}=opts;
+  const lam={fast:1,bal:6,cheap:25}[goal];const speed=totalKm/totalMin; // km/min
+  const nodes=[{type:"start",km:startKm,off:0}].concat(stations.filter(s=>s.km>startKm+2&&s.km<totalKm-3)).concat([{type:"end",km:totalKm,off:0}]);
+  const N=nodes.length,best=new Array(N).fill(null);
+  best[0]={cost:0,soc:startSoc,time:new Date(startTime),prev:-1};
+  const maxLegSoc=S.max-S.res,buf=3;
+  for(let j=1;j<N;j++){
+    const nj=nodes[j],resJ=nj.type==="end"?S.dres:S.res;
+    for(let i=0;i<j;i++){
+      const bi=best[i];if(!bi)continue;const ni=nodes[i];
+      const legKm=nj.km-ni.km+(ni.off||0)*1.3+(nj.off||0)*1.3;
+      const legSoc=kmToSoc(legKm);
+      let dep=bi.soc,chMin=0,wMin=0,eur=0,extra=0,w=null;
+      if(dep-legSoc<resJ){
+        if(ni.type==="start")continue; // can't charge at start in plan
+        const target=Math.min(100,resJ+legSoc+buf);
+        if(target>S.max&&!(target<=Math.min(100,S.max+10)&&nj.type==="end"))continue;
+        dep=Math.max(bi.soc,target);
+        chMin=chargeMin(bi.soc,dep,ni.kw);
+        w=waitMin(ni,bi.time);wMin=w.w;
+        eur=(dep-bi.soc)/100*S.cap*1.08*ni.op.price;
+        extra=4+(ni.op.pref?0:3)+(w.w>S.wait?w.w:0); // overhead + preference + avoid long waits
+      }else if(ni.type!=="start"){continue} // passing a station without charging = edge from earlier node
+      const detMin=((ni.off||0)+(nj.off||0))*1.3/0.8; // ~48 km/h off-route
+      const driveMin=(nj.km-ni.km)/speed+detMin;
+      const cost=bi.cost+driveMin+chMin+wMin+extra+lam*eur+(nj.type==="end"?0:6);
+      if(!best[j]||cost<best[j].cost){
+        const time=new Date(bi.time.getTime()+(chMin+wMin+(chMin?4:0)+driveMin)*60000);
+        best[j]={cost,soc:dep-legSoc,time,prev:i,depSoc:dep,chMin,wMin,eur,w,driveMin};
+      }
+    }
+  }
+  if(!best[N-1])return null;
+  // walk back
+  const legs=[];let j=N-1;
+  while(j>0){const b=best[j];legs.unshift({to:nodes[j],b,from:nodes[b.prev],fromB:best[b.prev]});j=b.prev}
+  const stops=legs.filter(l=>l.from.type!=="start").map(l=>({st:l.from,arrSoc:l.fromB.soc,eta:l.fromB.time,depSoc:l.b.depSoc,chMin:l.b.chMin,wMin:l.b.wMin,eur:l.b.eur,w:l.b.w}));
+  const end=best[N-1];
+  const chargeT=stops.reduce((a,s)=>a+s.chMin,0),waitT=stops.reduce((a,s)=>a+s.wMin,0),eurT=stops.reduce((a,s)=>a+s.eur,0);
+  // alternatives for each stop: other stations within ±30 km reachable from the previous departure
+  stops.forEach((s,k)=>{
+    const prevDep=k?stops[k-1].depSoc:startSoc,prevKm=k?stops[k-1].st.km:startKm;
+    s.alts=stations.filter(o=>o!==s.st&&Math.abs(o.km-s.st.km)<30&&o.km>prevKm).map(o=>{
+      const arr=prevDep-kmToSoc(o.km-prevKm+o.off*1.3);if(arr<Math.max(5,S.res-5))return null;
+      const eta=new Date(s.eta.getTime()+(o.km-s.st.km)/speed*60000);const w=waitMin(o,eta);
+      const ch=chargeMin(arr,s.depSoc,o.kw);
+      return{st:o,arr,eta,w,score:ch+w.w+lam*((s.depSoc-arr)/100*S.cap*1.08*o.op.price)+(o.off*2.6/0.8)};
+    }).filter(Boolean).sort((a,b)=>a.score-b.score).slice(0,3);
+  });
+  return{stops,arrive:end.time,arrSoc:end.soc,chargeT,waitT,eurT,totalCost:end.cost};
+}
+
+/* ---------- main flow ---------- */
+function depTime(){const v=$("dep").value;return v?new Date(v):new Date()}
+async function runPlan(e){
+  e&&e.preventDefault();msg("");$("btnPlan").disabled=true;
+  try{
+    status(t("geocoding"),0.05);
+    const names=[$("from").value||t("myLoc"),...$("via").value.split(";").map(s=>s.trim()).filter(Boolean),$("to").value];
+    const pts=[];for(const n of names){pts.push(await geocode(n));await new Promise(r=>setTimeout(r,250))}
+    status(t("routing"),0.15);
+    const r=await route(pts);
+    const line=prepLine(r.line);
+    status(t("chargers"),0.25);
+    const stations=await loadStations(line,p=>status(t("chargers"),0.25+0.5*p));
+    if(!stations.length&&kmToSoc(r.km)>(+$("soc").value-S.dres)){throw new Error(t("nostations"))}
+    trip={pts,route:r,line,stations,startSoc:+$("soc").value,startTime:depTime(),from:names[0],to:names[names.length-1],via:$("via").value};
+    status(t("planning"),0.8);
+    doPlan();
+    if(!trip.plan)throw new Error(t("infeasible"));
+    if(S.gkey){status(t("live"),0.9);await refreshLive(true)}
+    status("",null);saveTrip();renderPlan();drawMap(true);
+  }catch(err){status("",null);msg((err.message.startsWith(t("noplace"))||err.message===t("nostations")||err.message===t("infeasible")||err.message===t("noroute"))?err.message:t("neterr")+err.message,"err")}
+  finally{$("btnPlan").disabled=false}
+}
+function doPlan(fromKm,soc,time){
+  trip.plan=plan(trip.stations,{startKm:fromKm||0,startSoc:soc??trip.startSoc,totalKm:trip.route.km,totalMin:trip.route.min,startTime:time||trip.startTime});
+  trip.planFromKm=fromKm||0;
+}
+async function refreshLive(replan){
+  if(!S.gkey||!trip||!trip.plan)return;
+  const set=new Set();trip.plan.stops.forEach(s=>{set.add(s.st);s.alts.forEach(a=>set.add(a.st))});
+  await Promise.all([...set].slice(0,12).map(liveFor));
+  if(replan){const old=trip.plan;doPlan(trip.planFromKm,trip.curSoc??trip.startSoc,trip.curTime);if(!trip.plan)trip.plan=old}
+}
+
+/* ---------- rendering ---------- */
+function gmapsDir(lat,lon){return`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving`}
+function tripLink(){
+  const p=trip.plan,o=trip.pts[0],d=trip.pts[trip.pts.length-1];
+  const wps=[...p.stops.map(s=>`${s.st.lat},${s.st.lon}`)].slice(0,9).join("|");
+  return`https://www.google.com/maps/dir/?api=1&origin=${o.lat},${o.lon}&destination=${d.lat},${d.lon}&travelmode=driving`+(wps?`&waypoints=${encodeURIComponent(wps)}`:"");
+}
+function riskTag(w){const r=riskOf(w.w);return`<span class="tag risk-${r}">${esc(t("risk_"+r))}${w.w>=1?` · ${esc(t("waitEst"))} ${Math.round(w.w)} ${esc(t("min"))}`:""}</span>`}
+function renderPlan(){
+  const p=trip.plan,r=trip.route,el=$("result");if(!p){el.innerHTML="";return}
+  const driveMin=r.min*(1-trip.planFromKm/r.km);
+  let h=`<div class="card"><div class="muted">${esc(trip.from)} → ${esc(trip.to)} · ${esc(r.src)}</div>
+  <div class="sum"><div><b>${Math.round(r.km)} km</b><span>${esc(t("dist"))}</span></div><div><b>${hhmm(p.arrive)}</b><span>${esc(t("arrive"))}</span></div><div><b>${Math.round(p.arrSoc)}%</b><span>${esc(t("arrsoc"))}</span></div>
+  <div><b>${fmtDur(driveMin)}</b><span>${esc(t("drive"))}</span></div><div><b>${fmtDur(p.chargeT)}</b><span>${esc(t("charge"))} · ${p.stops.length} ${esc(t("stops"))}</span></div><div><b>€${p.eurT.toFixed(0)}</b><span>${esc(t("cost"))}${p.waitT>=1?` · ${esc(t("wait"))} ${Math.round(p.waitT)}′`:""}</span></div></div>
+  <div class="acts" style="margin-top:10px"><a href="${tripLink()}" target="_blank" rel="noopener">🗺 ${esc(t("tripAll"))}</a></div>
+  <div class="muted" style="margin-top:4px">${esc(t("tripNote"))}</div>
+  <div class="livebar" style="margin-top:10px">${liveWatch?`<button class="sm" id="btnLive">■ ${esc(t("stop_live"))}</button><button class="sm" id="btnSoc">🔋 ${esc(t("updsoc"))}</button><span class="muted">${esc(t("liveOn"))}</span>`:`<button class="sm" id="btnLive">▶ ${esc(t("start"))}</button>`}<button class="sm" id="btnCopy">⧉ ${esc(t("exportT"))}</button></div></div>`;
+  h+=`<div class="card">`;
+  if(!p.stops.length)h+=`<p>${esc(t("nostop"))} ${Math.round(p.arrSoc)}%.</p>`;
+  p.stops.forEach((s,k)=>{
+    const st=s.st;const live=st.live?`<span class="tag live">${esc(t("livenow"))}: ${st.live.free} ${esc(t("free"))} ${esc(t("of"))} ${st.live.total}${st.live.oos?` · ${st.live.oos} ${esc(t("oos"))}`:""}</span>`:"";
+    h+=`<div class="stop"><h3><span class="num">${k+1}</span>${esc(st.name)}</h3>
+    <div class="muted">${esc(st.op.k)}${st.op.pref?` · ★ ${esc(t("preferred"))}`:""} · ${Math.round(st.km)} ${esc(t("kmfrom"))}${st.off>0.3?` · ${esc(t("detour"))} ${st.off.toFixed(1)} km`:""}</div>
+    <div class="tags"><span class="tag">${esc(t("eta"))} ${hhmm(s.eta)}</span><span class="tag">${Math.round(s.arrSoc)}% → ${Math.round(s.depSoc)}% · ${Math.round(s.chMin)} ${esc(t("min"))}</span><span class="tag">${Math.round(st.kw)} kW · ${st.n} ${esc(t("stalls"))}</span><span class="tag">≈ €${s.eur.toFixed(2)}</span>${riskTag(s.w)}${live}</div>
+    ${st.tesla?`<div class="muted">${esc(t("teslaNote"))}</div>`:""}
+    <div class="acts"><a href="${gmapsDir(st.lat,st.lon)}" target="_blank" rel="noopener">➤ ${esc(t("nav"))}</a>${st.gmaps?`<a class="alt" href="${esc(st.gmaps)}" target="_blank" rel="noopener">${esc(t("gmaps"))}</a>`:""}</div>
+    ${s.alts.length?`<details class="alts"><summary>${esc(t("alts"))} (${s.alts.length})</summary>${s.alts.map(a=>`<div class="altrow"><div><b>${esc(a.st.name)}</b><br><span class="muted">${esc(a.st.op.k)} · ${Math.round(a.st.kw)} kW · ${Math.round(a.st.km)} km · ${esc(t("eta"))} ${hhmm(a.eta)} · ${Math.round(a.arr)}%</span><div class="tags">${riskTag(a.w)}${a.st.live?`<span class="tag live">${a.st.live.free}/${a.st.live.total}</span>`:""}</div></div><div class="acts"><a class="alt" href="${gmapsDir(a.st.lat,a.st.lon)}" target="_blank" rel="noopener">➤</a><button class="sm" data-use="${esc(a.st.id)}" data-k="${k}">${esc(t("use"))}</button></div></div>`).join("")}</details>`:""}
+    </div>`;
+  });
+  const d=trip.pts[trip.pts.length-1];
+  h+=`<div class="stop end"><h3><span class="num" style="background:var(--amb);color:#000">◎</span>${esc(t("destination"))}: ${esc(trip.to)}</h3><div class="tags"><span class="tag">${esc(t("eta"))} ${hhmm(p.arrive)}</span><span class="tag">${Math.round(p.arrSoc)}%</span></div><div class="acts"><a href="${gmapsDir(d.lat,d.lon)}" target="_blank" rel="noopener">➤ ${esc(t("nav"))}</a></div></div>`;
+  h+=`<p class="muted">${esc(t("estNote"))}</p></div>`;
+  el.innerHTML=h;
+}
+function drawMap(fit){try{drawMap0(fit)}catch(e){console.warn("map",e)}}
+function drawMap0(fit){
+  if(!map||!trip)return;layer.clearLayers();
+  const line=L.polyline(trip.route.line,{color:"#0f5a3e",weight:5,opacity:.85}).addTo(layer);
+  const chosen=new Set((trip.plan?.stops||[]).map(s=>s.st));
+  trip.stations.forEach(s=>{if(chosen.has(s))return;L.marker([s.lat,s.lon],{icon:L.divIcon({className:"",html:`<div class="dot ${s.kw>=150?"fast":""}"></div>`,iconSize:[10,10]})}).bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.op.k)} · ${Math.round(s.kw)} kW · ${s.n}<br><a href="${gmapsDir(s.lat,s.lon)}" target="_blank" rel="noopener">${esc(t("nav"))}</a>`).addTo(layer)});
+  (trip.plan?.stops||[]).forEach((s,k)=>L.marker([s.st.lat,s.st.lon],{icon:L.divIcon({className:"",html:`<div class="pin" style="width:28px;height:28px">${k+1}</div>`,iconSize:[28,28]}),zIndexOffset:1000}).bindPopup(`<b>${esc(s.st.name)}</b><br>${hhmm(s.eta)} · ${Math.round(s.arrSoc)}→${Math.round(s.depSoc)}%<br><a href="${gmapsDir(s.st.lat,s.st.lon)}" target="_blank" rel="noopener">${esc(t("nav"))}</a>`).addTo(layer));
+  const d=trip.pts[trip.pts.length-1];L.marker([d.lat,d.lon],{icon:L.divIcon({className:"",html:`<div class="pin dest" style="width:28px;height:28px">◎</div>`,iconSize:[28,28]})}).addTo(layer);
+  if(gpsPos&&liveWatch)L.circleMarker([gpsPos.lat,gpsPos.lon],{radius:8,color:"#fff",fillColor:"#2563eb",fillOpacity:1,weight:3}).addTo(layer);
+  if(fit)map.fitBounds(line.getBounds(),{padding:[30,30]});
+}
+
+/* ---------- live trip ---------- */
+async function toggleLive(){
+  if(liveWatch!=null){navigator.geolocation.clearWatch(liveWatch);liveWatch=null;clearInterval(liveTimer);try{wakeLock&&wakeLock.release()}catch(e){}renderPlan();return}
+  if(!navigator.geolocation){msg(t("gpsErr"),"err");return}
+  trip.curSoc=trip.startSoc;trip.lastKm=0;trip.curTime=new Date();
+  liveWatch=navigator.geolocation.watchPosition(p=>{gpsPos={lat:p.coords.latitude,lon:p.coords.longitude}},()=>msg(t("gpsErr"),"err"),{enableHighAccuracy:true,maximumAge:30000});
+  try{wakeLock=await navigator.wakeLock?.request("screen")}catch(e){}
+  liveTimer=setInterval(liveTick,120000);setTimeout(liveTick,5000);renderPlan();
+}
+async function liveTick(){
+  if(!trip||!gpsPos)return;
+  const pr=project(trip.line,[gpsPos.lat,gpsPos.lon]);
+  if(pr.km>trip.lastKm){trip.curSoc=Math.max(1,trip.curSoc-kmToSoc(pr.km-trip.lastKm));trip.lastKm=pr.km}
+  trip.curTime=new Date();
+  const oldNext=trip.plan?.stops[0]?.st;
+  await refreshLive(false);
+  const old=trip.plan;doPlan(pr.km,trip.curSoc,trip.curTime);if(!trip.plan){trip.plan=old;return}
+  const nw=trip.plan.stops[0]?.st;
+  if(oldNext&&nw&&nw!==oldNext&&old){const saved=Math.round(old.totalCost-trip.plan.totalCost);msg(`${t("better")}${nw.name} (${t("saves")} ~${Math.max(1,saved)} ${t("min")})`)}
+  renderPlan();drawMap(false);
+}
+function useAlt(id,k){
+  const st=trip.stations.find(s=>s.id===id);if(!st)return;
+  // force this station: drop competitors near the replaced stop, then replan
+  const rep=trip.plan.stops[k].st;trip.stations=trip.stations.filter(s=>s!==rep);
+  st.op={...st.op,pref:true};doPlan(trip.planFromKm,trip.curSoc??trip.startSoc,trip.curTime);renderPlan();drawMap(false);
+}
+function planText(){
+  const p=trip.plan;let s=`${trip.from} → ${trip.to} (${Math.round(trip.route.km)} km)\n`;
+  p.stops.forEach((x,k)=>s+=`${k+1}. ${hhmm(x.eta)} ${x.st.name} [${x.st.op.k}, ${Math.round(x.st.kw)} kW] ${Math.round(x.arrSoc)}%→${Math.round(x.depSoc)}% ${Math.round(x.chMin)} min · ${gmapsDir(x.st.lat,x.st.lon)}\n`);
+  return s+`${t("arrive")} ${hhmm(p.arrive)} · ${Math.round(p.arrSoc)}%\n${tripLink()}`;
+}
+
+/* ---------- saved trips ---------- */
+function saveTrip(){let l=LS("trips")||[];l=l.filter(x=>!(x.from===trip.from&&x.to===trip.to&&x.via===trip.via));l.unshift({from:trip.from,to:trip.to,via:trip.via,at:Date.now()});SS("trips",l.slice(0,12));renderSaved()}
+function renderSaved(){const l=LS("trips")||[];$("saved").innerHTML=`<b>${esc(t("saved"))}</b>`+(l.length?l.map((x,i)=>`<div class="altrow"><span>${esc(x.from)} → ${x.via?esc(x.via)+" → ":""}${esc(x.to)}</span><span class="acts"><button class="sm" data-load="${i}">${esc(t("load"))}</button><button class="sm" data-del="${i}">✕</button></span></div>`).join(""):`<p class="muted">${esc(t("nosaved"))}</p>`)}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  $("s_vname").value=S.vname;$("s_cap").value=S.cap;$("s_cons").value=S.cons;$("s_dc").value=S.dc;$("s_res").value=S.res;$("s_dres").value=S.dres;$("s_max").value=S.max;$("s_minkw").value=S.minkw;$("s_corr").value=S.corr;$("s_wait").value=S.wait;$("s_gkey").value=S.gkey;
+  renderCountries();renderOps();$("dlg").showModal();
+}
+let tmpC,tmpO;
+function renderCountries(){tmpC=tmpC||[...S.countries];const all=[...new Set([...Object.keys(COUNTRY_NAMES),...tmpC])];$("s_countries").innerHTML=all.map(c=>`<label class="tag" style="margin:0;cursor:pointer"><input type="checkbox" data-c="${esc(c)}" ${tmpC.includes(c)?"checked":""} style="width:auto;min-height:0"> ${esc((COUNTRY_NAMES[c]||c).toUpperCase())}</label>`).join("")}
+function renderOps(){tmpO=tmpO||S.ops.map(o=>({...o}));$("s_ops").innerHTML=tmpO.map((o,i)=>`<tr><td>${esc(o.k)}</td><td><input type="number" step="0.01" data-op="${i}" value="${o.price}"></td><td><input type="checkbox" data-pref="${i}" ${o.pref?"checked":""} style="width:auto;min-height:0"></td></tr>`).join("")}
+function saveSettings(){
+  const n=id=>+$(id).value;S={...S,vname:$("s_vname").value,cap:n("s_cap"),cons:n("s_cons"),dc:n("s_dc"),res:n("s_res"),dres:n("s_dres"),max:n("s_max"),minkw:n("s_minkw"),corr:n("s_corr"),wait:n("s_wait"),gkey:$("s_gkey").value.trim()};
+  document.querySelectorAll("[data-c]").forEach(c=>{const k=c.dataset.c;if(c.checked&&!tmpC.includes(k))tmpC.push(k);if(!c.checked)tmpC=tmpC.filter(x=>x!==k)});
+  document.querySelectorAll("[data-op]").forEach(i=>tmpO[+i.dataset.op].price=+i.value);document.querySelectorAll("[data-pref]").forEach(i=>tmpO[+i.dataset.pref].pref=i.checked);
+  S.countries=tmpC;S.ops=tmpO;tmpC=tmpO=null;SS("settings",S);$("dlg").close();
+}
+
+/* ---------- events ---------- */
+$("tripForm").addEventListener("submit",runPlan);
+$("lang").addEventListener("change",e=>{lang=e.target.value;SS("lang",lang);applyLang()});
+$("btnSet").addEventListener("click",openSettings);
+$("s_save").addEventListener("click",saveSettings);
+$("s_reset").addEventListener("click",()=>{S={...DEFAULTS,gkey:S.gkey};tmpC=tmpO=null;openSettings()});
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg")){tmpC=tmpO=null;$("dlg").close()}});
+$("s_addcb").addEventListener("click",()=>{const c=$("s_addc").value.trim().toLowerCase();if(/^[a-z]{2}$/.test(c)&&!tmpC.includes(c)){tmpC.push(c);renderCountries()}$("s_addc").value=""});
+$("s_addopb").addEventListener("click",()=>{const k=$("s_addop").value.trim();if(!k)return;tmpO.splice(tmpO.length-1,0,{k,m:k.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),price:0.65,kw:150,n:4});$("s_addop").value="";renderOps()});
+$("goal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;goal=b.dataset.v;[...$("goal").children].forEach(x=>x.classList.toggle("on",x===b));if(trip&&trip.stations){doPlan(trip.planFromKm,trip.curSoc??trip.startSoc,trip.curTime);if(trip.plan){renderPlan();drawMap(false)}}});
+$("btnGps").addEventListener("click",()=>{if(!navigator.geolocation)return msg(t("gpsErr"),"err");navigator.geolocation.getCurrentPosition(p=>{gpsPos={lat:p.coords.latitude,lon:p.coords.longitude};$("from").value=t("myLoc")},()=>msg(t("gpsErr"),"err"),{enableHighAccuracy:true,timeout:10000})});
+$("result").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="btnLive")toggleLive();
+  else if(b.id==="btnSoc"){const box=document.createElement("div");box.className="card";box.innerHTML=`<label>${esc(t("updsoc"))}</label><div class="row"><input type="number" min="1" max="100" value="${Math.round(trip.curSoc)}" id="socNew"><button class="narrow pri" style="width:auto" id="socOk">OK</button></div>`;b.closest(".card").after(box);$("socOk").onclick=()=>{trip.curSoc=+$("socNew").value;box.remove();liveTick()}}
+  else if(b.id==="btnCopy"){try{await navigator.clipboard.writeText(planText());b.textContent="✓ "+t("copied")}catch(err){}}
+  else if(b.dataset.use)useAlt(b.dataset.use,+b.dataset.k);
+});
+$("saved").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=LS("trips")||[];if(b.dataset.load!=null){const x=l[+b.dataset.load];$("from").value=x.from;$("to").value=x.to;$("via").value=x.via||"";window.scrollTo({top:0,behavior:"smooth"})}if(b.dataset.del!=null){l.splice(+b.dataset.del,1);SS("trips",l);renderSaved()}});
+
+/* ---------- init ---------- */
+applyLang();
+try{
+  map=L.map("map",{zoomControl:true}).setView([47.6,11.2],6);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  new ResizeObserver(()=>map.invalidateSize()).observe($("mapwrap"));
+}catch(e){console.warn(e)}
+window.__ev={plan,chargeMin,waitMin,kmToSoc,prepLine,setStations:(st,km,min)=>{trip={stations:st,route:{km,min,line:[]},pts:[],startSoc:80,startTime:new Date()}},get S(){return S}};
+}
+</script>
+</body>
+</html>
