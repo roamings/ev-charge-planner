@@ -166,7 +166,7 @@ nav:"Navigate",gmaps:"Google Maps",alts:"Alternatives nearby",use:"Use",tripAll:
 start:"Start live trip",stop_live:"Stop live trip",updsoc:"Update battery %",liveOn:"Live trip: re-checking every 2 minutes",better:"Better option ahead: ",saves:"saves",switchTo:"Switch",
 saved:"Recent trips",nosaved:"Your planned trips appear here.",load:"Load",del:"Delete",teslaNote:"Supercharger: start in the Tesla app (“Charge your other EV”).",destination:"Destination",
 estNote:"Crowding is predicted from time of day, weekday, season and number of stalls; with a Google key, live counts are blended in when you're close. Prices are your estimates.",gpsErr:"Location not available.",myLoc:"My location",preferred:"preferred",
-copied:"Copied",gmapNeed:"Showing OpenStreetMap. Tap to add a Google API key for Google Maps.",gmapErr:"Google Maps could not load (check the key). Showing OpenStreetMap.",exportT:"Copy plan as text"},
+copied:"Copied",srvbusy:"The charger database server is busy. Please try again in a minute.",partial:"Some route sections could not load chargers (server busy). Plan may miss stations; try again for a full list.",gmapNeed:"Showing OpenStreetMap. Tap to add a Google API key for Google Maps.",gmapErr:"Google Maps could not load (check the key). Showing OpenStreetMap.",exportT:"Copy plan as text"},
 ko:{title:"EV 경로 충전 플래너",subtitle:"유럽 · 경로상 충전소 추천",settings:"⚙ 설정",settingsW:" 설정",from:"출발지",via:"경유지 (선택, ; 로 구분)",to:"목적지",soc:"현재 배터리 (%)",dep:"출발 시각",season:"날씨/계절",style:"운전 스타일",roofbox:"루프박스 장착",goal:"최적화 기준",g_fast:"최단 시간",g_bal:"균형",g_cheap:"최저 비용",plan:"경로 계획하기",settings_t:"설정",vehicle:"차량",v_name:"모델",v_cap:"사용 가능 배터리 (kWh)",v_cons:"120km/h 온화한 날 소비 (kWh/100km)",v_dc:"최대 DC 충전 (kW)",strategy:"충전 전략",s_res:"충전소 도착 시 최소 (%)",s_dres:"목적지 도착 시 최소 (%)",s_max:"최대 충전 (%)",s_minkw:"최소 충전기 출력 (kW)",s_corr:"경로에서 최대 우회 (km)",s_wait:"대기 예상이 이보다 길면 우회 (분)",countries:"국가",addc:"국가 추가 (ISO 코드, 예: hu, sk, es)",prices:"충전 사업자와 내 요금 (€/kWh)",prices_note:"기본값은 대략적인 비회원 가격이에요. BMW Charging, IONITY Plus, Tesla 멤버십, EnBW 등 실제 가입한 요금으로 바꿔주세요.",op:"사업자",pref:"선호",addop:"사업자 추가 (이름)",gkey:"Google Maps Platform API 키 (구글 지도, 실시간 빈 충전기, 교통 반영)",gkey_note:"“Maps JavaScript API”, “Places API (New)”, “Routes API”를 켜야 해요. 키는 이 브라우저에만 저장돼요.",reset:"초기화",save:"저장",
 seasons:{summer:"여름 (15°C 이상)",mild:"선선함 (5–15°C)",winter:"겨울 (5°C 미만)",snow:"한겨울/스키 (−5°C 미만)"},styles:{eco:"여유 (110km/h 이하)",norm:"보통 (130km/h 이하)",fast:"빠르게 (아우토반 150+)"},
 geocoding:"장소 찾는 중…",routing:"경로 계산 중…",chargers:"경로 주변 충전소 불러오는 중…",planning:"충전 계획 최적화 중…",live:"실시간 빈 충전기 확인 중 (Google)…",
@@ -178,7 +178,7 @@ nav:"길안내",gmaps:"구글맵",alts:"근처 대안 충전소",use:"이곳으�
 start:"실시간 주행 시작",stop_live:"실시간 주행 끝내기",updsoc:"배터리 % 업데이트",liveOn:"실시간 주행 중: 2분마다 다시 확인",better:"더 나은 충전소가 있어요: ",saves:"절약",switchTo:"바꾸기",
 saved:"최근 경로",nosaved:"계획한 경로가 여기에 저장돼요.",load:"불러오기",del:"삭제",teslaNote:"슈퍼차저: Tesla 앱(“Charge Your Other EV”)에서 충전 시작.",destination:"목적지",
 estNote:"혼잡도는 시간대, 요일, 계절, 충전기 수로 예측해요. Google 키가 있으면 가까워졌을 때 실시간 빈 자리 수를 반영해요. 가격은 설정에 넣은 값 기준 추정이에요.",gpsErr:"현재 위치를 가져올 수 없어요.",myLoc:"현재 위치",preferred:"선호",
-copied:"복사됨",gmapNeed:"지금은 OpenStreetMap이에요. 눌러서 Google API 키를 넣으면 구글 지도로 바뀌어요.",gmapErr:"구글 지도를 불러오지 못했어요 (키 확인). OpenStreetMap으로 보여줘요.",exportT:"계획을 텍스트로 복사"},
+copied:"복사됨",srvbusy:"충전소 데이터 서버가 바빠요. 1분 뒤 다시 눌러주세요.",partial:"일부 구간의 충전소를 서버가 바빠서 못 불러왔어요. 빠진 충전소가 있을 수 있으니 잠시 뒤 다시 계획해보세요.",gmapNeed:"지금은 OpenStreetMap이에요. 눌러서 Google API 키를 넣으면 구글 지도로 바뀌어요.",gmapErr:"구글 지도를 불러오지 못했어요 (키 확인). OpenStreetMap으로 보여줘요.",exportT:"계획을 텍스트로 복사"},
 de:{title:"EV Routen-Ladeplaner",subtitle:"Europa · Ladestopps auf deiner Route",settings:"⚙ Einstellungen",settingsW:" Einstellungen",from:"Start",via:"Über (optional, mit ; trennen)",to:"Ziel",soc:"Akku jetzt (%)",dep:"Abfahrt",season:"Bedingungen",style:"Fahrweise",roofbox:"Dachbox montiert",goal:"Optimieren für",g_fast:"Schnellste",g_bal:"Ausgewogen",g_cheap:"Günstigste",plan:"Route planen",settings_t:"Einstellungen",vehicle:"Fahrzeug",v_name:"Modell",v_cap:"Nutzbarer Akku (kWh)",v_cons:"Verbrauch bei 120 km/h, mild (kWh/100 km)",v_dc:"Max. DC-Leistung (kW)",strategy:"Strategie",s_res:"Ankunft am Lader mit ≥ (%)",s_dres:"Ankunft am Ziel mit ≥ (%)",s_max:"Laden bis (%)",s_minkw:"Min. Ladeleistung (kW)",s_corr:"Max. Umweg von der Route (km)",s_wait:"Umplanen bei Wartezeit > (min)",countries:"Länder",addc:"Land hinzufügen (ISO-Code, z. B. hu, sk, es)",prices:"Anbieter & dein Preis (€/kWh)",prices_note:"Standardwerte sind grobe Ad-hoc-Preise. Trag die Preise deiner Tarife ein (BMW Charging, IONITY Plus, Tesla-Mitgliedschaft, EnBW).",op:"Anbieter",pref:"Bevorzugt",addop:"Anbieter hinzufügen (Name)",gkey:"Google-Maps-Platform-API-Schlüssel (Google-Karte, Live-Verfügbarkeit, Verkehr)",gkey_note:"„Maps JavaScript API“, „Places API (New)“ und „Routes API“ aktivieren. Der Schlüssel bleibt nur in diesem Browser.",reset:"Zurücksetzen",save:"Speichern",
 seasons:{summer:"Sommer (>15 °C)",mild:"Mild (5–15 °C)",winter:"Winter (<5 °C)",snow:"Schnee / Skiurlaub (<−5 °C)"},styles:{eco:"Entspannt (≤110 km/h)",norm:"Normal (≤130 km/h)",fast:"Zügig (Autobahn 150+)"},
 geocoding:"Orte werden gesucht…",routing:"Route wird berechnet…",chargers:"Ladesäulen entlang der Route werden geladen…",planning:"Stopps werden optimiert…",live:"Live-Verfügbarkeit wird geprüft (Google)…",
@@ -190,7 +190,7 @@ nav:"Navigation",gmaps:"Google Maps",alts:"Alternativen in der Nähe",use:"Nehme
 start:"Live-Fahrt starten",stop_live:"Live-Fahrt beenden",updsoc:"Akku-% aktualisieren",liveOn:"Live-Fahrt: Prüfung alle 2 Minuten",better:"Bessere Option voraus: ",saves:"spart",switchTo:"Wechseln",
 saved:"Letzte Fahrten",nosaved:"Geplante Fahrten erscheinen hier.",load:"Laden",del:"Löschen",teslaNote:"Supercharger: in der Tesla-App starten („Andere E-Autos laden“).",destination:"Ziel",
 estNote:"Auslastung wird aus Uhrzeit, Wochentag, Saison und Anzahl Ladepunkte geschätzt; mit Google-Schlüssel fließen Live-Zahlen ein, wenn du nah bist. Preise sind deine Schätzwerte.",gpsErr:"Standort nicht verfügbar.",myLoc:"Mein Standort",preferred:"bevorzugt",
-copied:"Kopiert",gmapNeed:"OpenStreetMap aktiv. Tippen, um einen Google-API-Schlüssel für Google Maps einzutragen.",gmapErr:"Google Maps konnte nicht laden (Schlüssel prüfen). OpenStreetMap wird angezeigt.",exportT:"Plan als Text kopieren"}};
+copied:"Kopiert",srvbusy:"Der Ladesäulen-Server ist ausgelastet. Bitte in einer Minute erneut versuchen.",partial:"Einige Abschnitte konnten nicht geladen werden (Server ausgelastet). Evtl. fehlen Ladesäulen; später erneut planen.",gmapNeed:"OpenStreetMap aktiv. Tippen, um einen Google-API-Schlüssel für Google Maps einzutragen.",gmapErr:"Google Maps konnte nicht laden (Schlüssel prüfen). OpenStreetMap wird angezeigt.",exportT:"Plan als Text kopieren"}};
 
 /* ---------- config (extend here) ---------- */
 const COUNTRY_NAMES={de:"DE",at:"AT",it:"IT",ch:"CH",fr:"FR",si:"SI",cz:"CZ",li:"LI",nl:"NL",be:"BE",lu:"LU",pl:"PL",hr:"HR",dk:"DK",hu:"HU",sk:"SK",es:"ES",pt:"PT",se:"SE",no:"NO"};
@@ -229,7 +229,7 @@ const LS=k=>{try{return JSON.parse(localStorage.getItem("evp_"+k))}catch(e){retu
 const SS=(k,v)=>{try{localStorage.setItem("evp_"+k,JSON.stringify(v))}catch(e){}};
 let S=Object.assign({},DEFAULTS,LS("settings")||{});
 let lang=LS("lang")||(navigator.language||"ko").slice(0,2);if(!T[lang])lang="en";
-let goal="bal",map,layer,trip=null,liveWatch=null,liveTimer=null,wakeLock=null,gpsPos=null;
+let trip_warn="",goal="bal",map,layer,trip=null,liveWatch=null,liveTimer=null,wakeLock=null,gpsPos=null;
 const $=id=>document.getElementById(id);
 const t=k=>T[lang][k]??T.en[k]??k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -295,18 +295,47 @@ function kwOf(tags,op){let best=0;for(const[k,v]of Object.entries(tags)){if(/^so
 function isCCS(tags,op){if(/destination/i.test((tags.name||"")+(tags.network||""))||tags["socket:tesla_destination"])return false;return hasCombo(tags)||!!op.dc}
 async function overpass(q){
   const hosts=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];let err;
-  for(const h of hosts){try{return await getJSON(h,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}})}catch(e){err=e}}throw err;
+  const start=Math.floor(Math.random()*2);
+  for(let k=0;k<hosts.length+1;k++){const h=hosts[(start+k)%hosts.length];const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),30000);
+    try{return await getJSON(h,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ac.signal})}catch(e){err=e;await new Promise(r=>setTimeout(r,800))}finally{clearTimeout(tm)}}throw err;
+}
+function encodePoly(pts){let out="",pl=0,pg=0;const enc=v=>{v=v<0?~(v<<1):(v<<1);let r="";while(v>=0x20){r+=String.fromCharCode((0x20|(v&0x1f))+63);v>>=5}return r+String.fromCharCode(v+63)};for(const[la,lo]of pts){const a=Math.round(la*1e5),b=Math.round(lo*1e5);out+=enc(a-pl)+enc(b-pg);pl=a;pg=b}return out}
+async function googleStations(pts,onp){
+  const smp=sample(pts,2),segs=[];let cur=[smp[0]];
+  for(const q of smp){cur.push(q);if(q.km-cur[0].km>=140){segs.push(cur);cur=[q]}}if(cur.length>1)segs.push(cur);
+  const out=[];let ok=0;
+  for(let i=0;i<segs.length;i++){
+    try{
+      const j=await getJSON("https://places.googleapis.com/v1/places:searchText",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":S.gkey,"X-Goog-FieldMask":"places.id,places.displayName,places.location,places.evChargeOptions,places.googleMapsUri"},
+        body:JSON.stringify({textQuery:"EV fast charging station",pageSize:20,evOptions:{minimumChargingRateKw:S.minkw,connectorTypes:["EV_CONNECTOR_TYPE_CCS_COMBO_2"]},searchAlongRouteParameters:{polyline:{encodedPolyline:encodePoly(segs[i].map(q=>q.p))}}})});
+      ok++;
+      for(const p of j.places||[]){
+        const ev=p.evChargeOptions||{},name=p.displayName?.text||"EV";let kw=0,n=0,av=0,oos=0,known=false;
+        for(const a of ev.connectorAggregation||[]){if(/CCS|COMBO/i.test(a.type||"")){kw=Math.max(kw,a.maxChargeRateKw||0);n+=a.count||0;if(a.availableCount!=null){known=true;av+=a.availableCount;oos+=a.outOfServiceCount||0}}}
+        const op=opOf({name});if(!kw)kw=op.kw;if(kw<S.minkw)continue;
+        const lat=p.location.latitude,lon=p.location.longitude,pr=project(pts,[lat,lon]);if(pr.off>S.corr+0.5)continue;
+        out.push({id:"g"+p.id,lat,lon,name,op,kw:Math.min(kw,400),n:clamp(n||op.n||2,1,40),km:pr.km,off:pr.off,tesla:/tesla/i.test(op.k),gmaps:p.googleMapsUri,live:known?{free:av,total:n,oos,at:new Date()}:undefined});
+      }
+    }catch(e){console.warn("google along route",e)}
+    onp&&onp((i+1)/segs.length*0.5);
+  }
+  return ok?out:null;
 }
 async function loadStations(pts,onp){
-  const smp=sample(pts,6),radius=Math.round(S.corr*1000),chunk=45,found=new Map();
+  let gl=null;if(S.gkey)gl=await googleStations(pts,onp);
+  const base=gl?0.5:0;
+  const smp=sample(pts,6),radius=Math.round(S.corr*1000),chunk=22,found=new Map();let okc=0,fail=0;
   for(let c=0;c<smp.length;c+=chunk-1){
     const seg=smp.slice(c,c+chunk);if(seg.length<2&&c>0)break;
     const poly=seg.map(q=>q.p[0].toFixed(5)+","+q.p[1].toFixed(5)).join(",");
-    const q=`[out:json][timeout:60];(node["amenity"="charging_station"](around:${radius},${poly});way["amenity"="charging_station"](around:${radius},${poly}););out center tags;`;
-    const j=await overpass(q);
-    for(const e of j.elements){const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(lat==null)continue;found.set(e.type+e.id,{lat,lon,tags:e.tags||{}})}
-    onp&&onp(Math.min(1,(c+chunk)/smp.length));
+    const q=`[out:json][timeout:25];(node["amenity"="charging_station"](around:${radius},${poly});way["amenity"="charging_station"](around:${radius},${poly}););out center tags;`;
+    try{const j=await overpass(q);okc++;
+      for(const e of j.elements){const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(lat==null)continue;found.set(e.type+e.id,{lat,lon,tags:e.tags||{}})}
+    }catch(e){fail++;console.warn("overpass chunk",e)}
+    onp&&onp(base+(1-base)*Math.min(1,(c+chunk)/smp.length));
   }
+  if(!okc&&!gl)throw new Error(t("srvbusy"));
+  if(fail)trip_warn=t("partial");
   const list=[];
   for(const[id,s]of found){
     const tg=s.tags,op=opOf(tg),kw=kwOf(tg,op);if(!isCCS(tg,op)||kw<S.minkw)continue;
@@ -316,8 +345,9 @@ async function loadStations(pts,onp){
     list.push({id,lat:s.lat,lon:s.lon,name:tg.name||tg.brand||tg.operator||op.k,op,kw:Math.min(kw,400),n:clamp(n,1,40),km:pr.km,off:pr.off,tesla:/tesla/i.test(op.k)});
   }
   // merge duplicates within 120 m (same site mapped twice)
-  list.sort((a,b)=>a.km-b.km);const out=[];
-  for(const s of list){const d=out.find(o=>Math.abs(o.km-s.km)<1&&hav([o.lat,o.lon],[s.lat,s.lon])<0.12);if(d){d.n=Math.max(d.n,s.n);d.kw=Math.max(d.kw,s.kw)}else out.push(s)}
+  if(gl)list.unshift(...gl);
+  list.sort((a,b)=>a.km-b.km||(a.live?-1:1));const out=[];
+  for(const s of list){const d=out.find(o=>Math.abs(o.km-s.km)<1&&hav([o.lat,o.lon],[s.lat,s.lon])<0.12);if(d){d.n=Math.max(d.n,s.n);d.kw=Math.max(d.kw,s.kw);d.live=d.live||s.live;d.gmaps=d.gmaps||s.gmaps;if(d.id[0]==="g"&&s.id[0]!=="g"&&s.op.k!=="Other"){d.op=s.op;d.tesla=s.tesla}}else out.push(s)}
   return out;
 }
 
@@ -422,7 +452,7 @@ function plan(stations,opts){
 /* ---------- main flow ---------- */
 function depTime(){const v=$("dep").value;return v?new Date(v):new Date()}
 async function runPlan(e){
-  e&&e.preventDefault();msg("");$("btnPlan").disabled=true;
+  e&&e.preventDefault();msg("");trip_warn="";$("btnPlan").disabled=true;
   try{
     status(t("geocoding"),0.05);
     const names=[$("from").value||t("myLoc"),...$("via").value.split(";").map(s=>s.trim()).filter(Boolean),$("to").value];
@@ -430,6 +460,7 @@ async function runPlan(e){
     status(t("routing"),0.15);
     const r=await route(pts);
     const line=prepLine(r.line);
+    {const gk=line[line.length-1].km;if(gk>1)r.km=gk}
     status(t("chargers"),0.25);
     const stations=await loadStations(line,p=>status(t("chargers"),0.25+0.5*p));
     if(!stations.length&&kmToSoc(r.km)>(+$("soc").value-S.dres)){throw new Error(t("nostations"))}
@@ -438,8 +469,8 @@ async function runPlan(e){
     doPlan();
     if(!trip.plan)throw new Error(t("infeasible"));
     if(S.gkey){status(t("live"),0.9);await refreshLive(true)}
-    status("",null);saveTrip();renderPlan();drawMap(true);
-  }catch(err){status("",null);msg((err.message.startsWith(t("noplace"))||err.message===t("nostations")||err.message===t("infeasible")||err.message===t("noroute"))?err.message:t("neterr")+err.message,"err")}
+    status("",null);saveTrip();renderPlan();drawMap(true);if(trip_warn){msg(trip_warn);trip_warn=""}
+  }catch(err){status("",null);msg((err.message.startsWith(t("noplace"))||err.message===t("nostations")||err.message===t("infeasible")||err.message===t("noroute")||err.message===t("srvbusy"))?err.message:t("neterr")+(/^5\d\d/.test(err.message)?err.message.slice(0,3)+" ("+t("srvbusy")+")":err.message.replace(/<[^>]*>/g," ").slice(0,120)),"err")}
   finally{$("btnPlan").disabled=false}
 }
 function doPlan(fromKm,soc,time){
